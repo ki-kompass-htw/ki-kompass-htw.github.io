@@ -1,0 +1,806 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="KI-Kompass: Prompts für typische Studienaufgaben mit Ampel-Einschätzung, Kompass-Check und Prompt-Set. Mit KI studieren, ohne das Denken abzugeben.">
+<title>KI-Kompass – Das Prompt-Playbook fürs Studium</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%232F5D8A' stroke-width='2.2' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='m15.5 8.5-2 5-5 2 2-5z'/%3E%3C/svg%3E">
+<meta property="og:title" content="KI-Kompass – Mit KI studieren, ohne das Denken abzugeben">
+<meta property="og:description" content="Prompts für typische Studienaufgaben mit Ampel-Einschätzung: was KI dir abnimmt und was du selbst machen solltest.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="de_DE">
+<meta name="theme-color" content="#F7F6F2" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#121417" media="(prefers-color-scheme: dark)">
+<style>
+:root {
+  --bg: #F7F6F2; --surface: #FFFFFF; --ink: #1C2128; --muted: #5B6470; --line: #E3E1DA; --soft: #EFEDE7;
+  --accent: #2F5D8A; --accent-ink: #FFFFFF; --focus: #2F5D8A;
+  --g: #1F7A4D; --y: #8A5A00; --r: #B42318; --field: #80878F; --dot-ink: #FFFFFF;
+  --g-dot: #2E9E63; --y-dot: #E0A100; --r-dot: #D64535;
+  --g-bg: #E8F4EC; --y-bg: #FBF2DC; --r-bg: #FBE9E7;
+  --seg-off: 0.18;
+  --shadow: 0 1px 2px rgba(28, 33, 40, 0.05), 0 4px 16px rgba(28, 33, 40, 0.06);
+  --radius: 12px;
+  --font: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #121417; --surface: #1B1E23; --ink: #ECEEF1; --muted: #A3AAB4; --line: #2C3138; --soft: #23272D;
+    --accent: #7FB0E0; --accent-ink: #0E1520; --focus: #7FB0E0;
+    --g: #5FCF95; --y: #EBBD55; --r: #F2897D; --field: #6E7681; --dot-ink: #0E1520;
+    --g-dot: #4CC38A; --y-dot: #E8B54A; --r-dot: #F07A6E;
+    --g-bg: #16271E; --y-bg: #2A2312; --r-bg: #2E1A18;
+    --seg-off: 0.22;
+    --shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #121417; --surface: #1B1E23; --ink: #ECEEF1; --muted: #A3AAB4; --line: #2C3138; --soft: #23272D;
+  --accent: #7FB0E0; --accent-ink: #0E1520; --focus: #7FB0E0;
+  --g: #5FCF95; --y: #EBBD55; --r: #F2897D; --field: #6E7681; --dot-ink: #0E1520;
+  --g-dot: #4CC38A; --y-dot: #E8B54A; --r-dot: #F07A6E;
+  --g-bg: #16271E; --y-bg: #2A2312; --r-bg: #2E1A18;
+  --seg-off: 0.22;
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 76px; -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.6 var(--font); }
+h1, h2, h3, p { margin: 0; }
+h1, h2 { letter-spacing: -0.02em; line-height: 1.12; }
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; }
+a { color: var(--accent); }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 6px; }
+.wrap { max-width: 1080px; margin: 0 auto; padding: 0 20px; }
+
+/* Kopfzeile */
+.top { position: sticky; top: 0; z-index: 20; background: var(--bg); background: color-mix(in srgb, var(--bg) 92%, transparent); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
+.top .wrap { display: flex; align-items: center; gap: 20px; height: 60px; }
+.brand { display: flex; align-items: center; gap: 8px; font-weight: 700; color: var(--ink); text-decoration: none; white-space: nowrap; }
+.brand svg { width: 22px; height: 22px; fill: none; stroke: var(--accent); stroke-width: 2; stroke-linejoin: round; }
+.links { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; flex: 1; }
+.links a { padding: 6px 8px; border-radius: 8px; color: var(--muted); text-decoration: none; font-size: 15px; white-space: nowrap; }
+.links a:hover { color: var(--ink); background: var(--soft); }
+
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; padding: 0 18px; border: 1px solid var(--field); border-radius: 10px; background: var(--surface); color: var(--ink); font-size: 16px; font-weight: 600; text-decoration: none; white-space: nowrap; }
+.btn:hover { background: var(--soft); }
+.btn.primary { border-color: var(--accent); background: var(--accent); color: var(--accent-ink); }
+.btn.primary:hover { filter: brightness(1.08); }
+.btn.sm { min-height: 36px; padding: 0 14px; font-size: 14px; }
+
+/* Hero */
+.hero { display: grid; grid-template-columns: 1.15fr 1fr; gap: 20px 56px; align-items: end; padding-top: 52px; padding-bottom: 32px; }
+.cp-wrap { padding-bottom: 72px; }
+.eyebrow { display: inline-flex; align-items: center; gap: 8px; margin-bottom: 18px; font-size: 14px; font-weight: 600; color: var(--muted); }
+.eyebrow .dots { display: inline-flex; gap: 4px; }
+.hero h1 { font-size: clamp(36px, 5.4vw, 58px); font-weight: 800; }
+.lead { font-size: 19px; color: var(--muted); max-width: 46ch; }
+.test-hint { margin-top: 18px; font-size: 16px; }
+.test-hint a { font-weight: 600; }
+.cta { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 28px; }
+
+.dot { display: inline-grid; place-items: center; flex: none; width: 16px; height: 16px; border-radius: 50%; color: var(--dot-ink); font: normal 700 10px/1 var(--font); }
+.dot::after { content: "✓"; content: "✓" / ""; }
+.dot.g { background: var(--g-dot); } .dot.r { background: var(--r-dot); }
+.dot.y { background: var(--y-dot); color: #3A2800; box-shadow: inset 0 0 0 1px #8A5A00; }
+.dot.y::after { content: "!"; content: "!" / ""; } .dot.r::after { content: "✕"; content: "✕" / ""; }
+
+/* Kompass-Check */
+.compass { container: compass / inline-size; padding: 22px 24px 24px; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); box-shadow: var(--shadow); scroll-margin-top: 76px; }
+.cp-grid { display: grid; grid-template-areas: "g" "l" "v"; gap: 12px; margin-top: 8px; }
+.cp-grid .gauge { grid-area: g; } .cp-list { grid-area: l; } .cp-grid .verdict { grid-area: v; margin-top: 0; }
+@container compass (min-width: 700px) {
+  .cp-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); grid-template-areas: "g l" "v l"; align-items: start; gap: 12px 36px; }
+}
+@container compass (min-width: 430px) and (max-width: 699.98px) {
+  .sc-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+.compass h2 { font-size: 20px; letter-spacing: -0.01em; }
+.compass .sub { margin-top: 2px; font-size: 14px; color: var(--muted); }
+.gauge { display: block; width: 100%; height: auto; max-width: 380px; max-height: clamp(150px, 34vh, 250px); margin: 0 auto; }
+.seg { opacity: var(--seg-off); transition: opacity 0.35s; }
+.seg.g { fill: var(--g-dot); } .seg.y { fill: var(--y-dot); } .seg.r { fill: var(--r-dot); }
+.seg.on { opacity: 1; }
+.needle { transform-origin: 200px 190px; transition: transform 0.7s cubic-bezier(0.34, 1.4, 0.64, 1); }
+.zone-label { fill: var(--ink); font: 700 22px var(--font); }
+.axis { fill: var(--muted); font: 600 12px var(--font); }
+.sc-title { margin: 0 0 8px; font-size: 13px; font-weight: 600; color: var(--muted); }
+.sc-list { display: grid; gap: 6px; }
+.sc { display: flex; align-items: center; gap: 10px; width: 100%; padding: 8px 12px; border: 1px solid var(--field); border-radius: 8px; background: var(--surface); text-align: left; font-size: 14px; line-height: 1.35; }
+.sc:hover { background: var(--soft); }
+.sc::before { content: ""; flex: none; width: 14px; height: 14px; border: 2px solid var(--field); border-radius: 50%; }
+.sc[aria-checked="true"] { border-color: var(--ink); }
+.sc[aria-checked="true"]::before { border: 4px solid var(--ink); }
+.verdict { padding: 12px 14px; border: 1px solid var(--line); border-left: 4px solid var(--field); border-radius: 10px; background: var(--surface); font-size: 15px; }
+.verdict strong { display: block; }
+.verdict span { color: var(--muted); }
+.verdict.g { border-left-color: var(--g-dot); } .verdict.y { border-left-color: var(--y-dot); } .verdict.r { border-left-color: var(--r-dot); }
+.verdict .go { display: block; width: fit-content; margin-top: 8px; font-weight: 600; color: var(--ink); }
+.verdict.g strong { color: var(--g); } .verdict.y strong { color: var(--y); } .verdict.r strong { color: var(--r); }
+
+/* Abschnitte */
+section { padding: 72px 0; border-top: 1px solid var(--line); }
+.head { max-width: 680px; margin-bottom: 32px; }
+.head h2 { font-size: clamp(28px, 3.6vw, 38px); font-weight: 800; }
+.head p { margin-top: 12px; color: var(--muted); }
+.trio { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.box { padding: 22px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+.box h3 { font-size: 18px; margin-bottom: 6px; }
+.box p { color: var(--muted); font-size: 16px; }
+.term { display: block; margin-top: 6px; font-size: 13px; }
+.lg h3 { display: flex; align-items: center; gap: 8px; }
+.lg.g { border-top: 4px solid var(--g-dot); } .lg.y { border-top: 4px solid var(--y-dot); } .lg.r { border-top: 4px solid var(--r-dot); }
+
+.rule { margin-top: 24px; padding: 22px 24px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+.rule h3 { font-size: 18px; margin-bottom: 10px; }
+.rule ol { margin: 0; padding-left: 20px; display: grid; gap: 8px; color: var(--muted); font-size: 16px; }
+.rule b { color: var(--ink); }
+
+.tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.tile { display: flex; flex-direction: column; gap: 4px; padding: 18px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); color: var(--ink); text-decoration: none; transition: border-color 0.15s, transform 0.15s; }
+.tile:hover { border-color: var(--accent); transform: translateY(-1px); }
+.tile svg { width: 26px; height: 26px; margin-bottom: 6px; fill: none; stroke: var(--accent); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.tile b { font-size: 17px; }
+.tile span { font-size: 14px; color: var(--muted); }
+.feats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-top: 28px; padding: 0; list-style: none; }
+.feats li { font-size: 15px; color: var(--muted); }
+.feats b { display: block; color: var(--ink); }
+.more { margin-top: 28px; }
+
+.check { display: grid; grid-template-columns: 1.3fr 1fr; gap: 20px; align-items: start; }
+.checklist { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.checklist label { display: flex; gap: 12px; align-items: flex-start; padding: 14px 16px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); cursor: pointer; }
+.checklist input { flex: none; width: 18px; height: 18px; margin-top: 4px; accent-color: var(--accent); }
+.result { padding: 18px 20px; border: 1px solid var(--line); border-left: 4px solid var(--field); border-radius: var(--radius); background: var(--surface); font-weight: 600; }
+.result.ok { border-left-color: var(--g-dot); }
+
+.evidence { display: grid; gap: 10px; }
+.evidence div { display: flex; gap: 20px; align-items: baseline; padding: 16px 20px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+.evidence b { font-size: 26px; white-space: nowrap; }
+.method { margin-top: 28px; }
+.method h3 { font-size: 18px; margin-bottom: 12px; }
+.method dl { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin: 0; }
+.method dl > div { padding: 18px 20px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+.method dt { font-weight: 700; margin-bottom: 6px; }
+.method dd { margin: 0; font-size: 15px; color: var(--muted); }
+.note { margin-top: 14px; font-size: 14px; color: var(--muted); }
+
+.steps { list-style: none; counter-reset: s; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin: 0; padding: 0; }
+.steps li { counter-increment: s; padding: 20px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+.steps em { display: block; margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line); font-size: 14px; font-style: normal; font-weight: 600; }
+.steps li::before { content: counter(s); display: grid; place-items: center; width: 30px; height: 30px; margin-bottom: 12px; border-radius: 50%; background: var(--ink); color: var(--bg); font-weight: 700; font-size: 15px; }
+.steps b { display: block; }
+.steps span { font-size: 15px; color: var(--muted); }
+
+footer { border-top: 1px solid var(--line); padding: 28px 0 40px; font-size: 14px; color: var(--muted); }
+footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 16px; align-items: center; }
+footer p + p { margin-top: 4px; }
+
+.skip { position: absolute; left: 12px; top: -60px; z-index: 50; padding: 8px 14px; border-radius: 8px; background: var(--ink); color: var(--bg); font-weight: 600; text-decoration: none; }
+.skip:focus { top: 10px; }
+main:focus { outline: none; }
+
+.anatomy { padding: 24px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+.example { padding: 16px 18px; border-radius: 10px; background: var(--soft); font-size: 17px; line-height: 2; }
+.part { padding: 2px 4px; border-bottom: 2px solid var(--accent); }
+.nw { white-space: nowrap; }
+.part i { font-style: normal; display: inline-grid; place-items: center; width: 20px; height: 20px; margin-right: 6px; border-radius: 50%; background: var(--accent); color: var(--accent-ink); font-size: 12px; font-weight: 700; line-height: 1; vertical-align: 2px; }
+.parts { list-style: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin: 20px 0 0; padding: 0; }
+.parts b { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
+.parts b span { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--accent); color: var(--accent-ink); font-size: 12px; }
+.parts li { font-size: 15px; color: var(--muted); }
+.tips { margin-top: 14px; }
+.tips ul { margin: 0; padding-left: 20px; display: grid; gap: 8px; color: var(--muted); font-size: 16px; }
+.tips b { color: var(--ink); }
+.two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.two .btn { margin-top: 14px; }
+footer a { color: inherit; }
+
+/* Datenband: dunkel in beiden Farbschemata */
+.band { --b-bg: #0E2A47; --b-ink: #F3F6FA; --b-mut: #B9C7D6; --b-line: rgba(255, 255, 255, 0.14); --b-bar: #7CB6F2;
+  --l0: #F59A6B; --l1: #C0612F; --l2: #8A95A3; --l3: #1F6AC4; --l4: #7CB6F2;
+  background: var(--b-bg); color: var(--b-ink); border-top: 0; }
+.band a { color: #CFE5FB; }
+.band :focus-visible { outline-color: #CFE5FB; }
+.band h2 { max-width: 18ch; font-size: clamp(32px, 5vw, 52px); font-weight: 800; line-height: 1.05; letter-spacing: -0.02em; }
+.src { margin-bottom: 14px; font-size: 15px; color: var(--b-mut); }
+.d-lead { max-width: 62ch; margin-top: 18px; font-size: 19px; color: var(--b-mut); }
+.d-lead b { color: var(--b-ink); }
+.figs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; margin: 44px 0 56px; padding-top: 24px; border-top: 1px solid var(--b-line); }
+.figs b { display: block; font-size: clamp(40px, 5vw, 56px); font-weight: 700; line-height: 1; letter-spacing: -0.02em; }
+.figs span { display: block; margin-top: 10px; font-size: 15px; color: var(--b-mut); }
+.figs small { display: block; margin-top: 6px; font-size: 13px; color: var(--b-mut); opacity: 0.85; }
+.lik { margin: 0; }
+.lik figcaption { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; font-size: 19px; }
+.lik figcaption span { font-size: 14px; color: var(--b-mut); }
+.lik-key { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 14px 0 22px; padding: 0; list-style: none; font-size: 14px; color: var(--b-mut); }
+.lik-key li { display: flex; align-items: center; gap: 8px; }
+.lik-key i { width: 12px; height: 12px; border-radius: 3px; }
+.lik-g + .lik-g { margin-top: 26px; }
+.lik-g h4 { margin: 0 0 10px; font-size: 15px; font-weight: 600; color: var(--b-mut); }
+.lr { display: grid; grid-template-columns: minmax(0, 16em) minmax(0, 1fr); align-items: center; gap: 4px 20px; padding: 7px 0; border-top: 1px solid var(--b-line); }
+.lr > span { font-size: 15px; }
+.lr .lv { position: absolute; top: 50%; transform: translateY(-50%); font-size: 14px; font-weight: 600; white-space: nowrap; }
+.lbar { position: relative; height: 22px; margin: 0 44px; }
+.lbar::before { content: ""; position: absolute; left: 50%; top: -4px; bottom: -4px; border-left: 1px solid var(--b-line); }
+.lseg { position: absolute; top: 0; bottom: 0; display: flex; gap: 2px; }
+.lseg i { height: 100%; border-radius: 0; cursor: default; }
+.lseg i:first-child { border-radius: 4px 0 0 4px; } .lseg i:last-child { border-radius: 0 4px 4px 0; }
+.lseg i:hover, .lseg i:focus-visible { filter: brightness(1.15); outline: 2px solid #CFE5FB; outline-offset: 1px; }
+.tip { position: fixed; z-index: 90; padding: 8px 10px; border-radius: 8px; background: #F3F6FA; color: #0E2A47; font-size: 13px; line-height: 1.35; pointer-events: none; box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3); }
+.tip b { display: block; font-size: 15px; }
+.tbl { margin-top: 16px; font-size: 14px; color: var(--b-mut); }
+.tbl summary { cursor: pointer; min-height: 32px; display: inline-flex; align-items: center; }
+.tbl-w { overflow-x: auto; margin-top: 10px; }
+.tbl table { width: 100%; border-collapse: collapse; color: var(--b-ink); }
+.tbl th, .tbl td { padding: 6px 8px; border-bottom: 1px solid var(--b-line); text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.tbl th:first-child, .tbl td:first-child { text-align: left; white-space: normal; }
+.tbl th { font-weight: 600; color: var(--b-mut); }
+.lists { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px; margin-top: 64px; }
+.lists h3 { font-size: 19px; }
+.lists p { margin: 4px 0 14px; font-size: 14px; color: var(--b-mut); }
+.bl { margin: 0; padding: 0; list-style: none; }
+.bl li { padding: 6px 0; }
+.bl .t { display: flex; justify-content: space-between; gap: 10px; font-size: 15px; }
+.bl .t b { font-weight: 600; }
+.bl .tr { height: 8px; margin-top: 6px; border-radius: 4px; background: var(--b-line); }
+.bl .tr i { display: block; height: 100%; border-radius: 4px; background: var(--b-bar); }
+.bl li.dim .tr i { background: var(--l2); }
+.to { margin-top: 12px; font-size: 14px; color: var(--b-mut); }
+.d-h3 { margin: 64px 0 18px; font-size: clamp(22px, 2.6vw, 28px); font-weight: 700; }
+.made { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--b-line); }
+.made li { display: grid; grid-template-columns: 5.5em minmax(0, 1fr) minmax(0, 1.2fr); gap: 6px 24px; align-items: baseline; padding: 16px 0; border-bottom: 1px solid var(--b-line); }
+.made b { font-size: 30px; font-weight: 700; line-height: 1; }
+.made span { color: var(--b-mut); }
+.d-sub { margin: -8px 0 18px; max-width: 62ch; color: var(--b-mut); }
+.res li { grid-template-columns: 6.5em minmax(0, 1fr) minmax(0, 0.7fr); }
+.made b { white-space: nowrap; }
+.res cite, .exp cite { font-size: 14px; font-style: normal; color: var(--b-mut); }
+.exp { margin-top: 40px; padding: clamp(20px, 3vw, 32px); border-radius: 14px; background: rgba(255, 255, 255, 0.06); }
+.exp h3 { font-size: clamp(22px, 2.6vw, 28px); font-weight: 700; }
+.exp > p { max-width: 70ch; margin-top: 10px; color: var(--b-mut); }
+.exp ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; margin: 24px 0; padding: 0; list-style: none; }
+.exp ul b { display: block; font-size: clamp(36px, 4.4vw, 48px); font-weight: 700; line-height: 1; }
+.exp ul span { display: block; margin-top: 8px; font-size: 15px; color: var(--b-mut); }
+.exp .fz { font-size: 18px; font-weight: 600; color: var(--b-ink); }
+.vgl-w { overflow-x: auto; }
+.vgl { width: 100%; border-collapse: collapse; }
+.vgl th { padding: 0 12px 10px 0; font-size: 14px; font-weight: 600; text-align: left; color: var(--b-mut); }
+.vgl td { padding: 14px 12px 14px 0; border-top: 1px solid var(--b-line); vertical-align: baseline; }
+.vgl td.num { font-size: 24px; font-weight: 700; white-space: nowrap; }
+.vgl td small { display: block; font-size: 13px; color: var(--b-mut); }
+.quellen { margin: 0; padding-left: 20px; display: grid; gap: 8px; font-size: 14px; color: var(--b-mut); }
+.quellen a { overflow-wrap: anywhere; }
+@media (max-width: 640px) {
+  .exp ul { grid-template-columns: 1fr; }
+  .vgl, .vgl tbody { display: block; }
+  .vgl thead { display: none; }
+  .vgl tr { display: grid; grid-template-columns: 1fr 1fr; padding: 12px 0; border-top: 1px solid var(--b-line); }
+  .vgl td { padding: 4px 8px 4px 0; border: 0; }
+  .vgl td:first-child, .vgl td:last-child { grid-column: 1 / -1; }
+  .vgl td.num::before { content: attr(data-l); display: block; font-size: 13px; font-weight: 500; color: var(--b-mut); }
+}
+.quotes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
+.quotes blockquote { margin: 0; font-size: 21px; line-height: 1.35; font-weight: 500; }
+.meth { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; margin: 0; }
+.meth dt { font-weight: 700; margin-bottom: 6px; }
+.meth dd { margin: 0; font-size: 15px; color: var(--b-mut); }
+.d-note { margin-top: 24px; max-width: 75ch; font-size: 14px; color: var(--b-mut); }
+@media (max-width: 900px) {
+  .figs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .lists { grid-template-columns: 1fr; gap: 36px; }
+  .quotes, .meth { grid-template-columns: 1fr; }
+  .made li { grid-template-columns: 4.5em minmax(0, 1fr); }
+  .made li > span:last-child { grid-column: 2; }
+}
+@media (max-width: 640px) {
+  .lr { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* Playbook-Ansicht */
+
+@media (max-width: 900px) {
+  .hero { grid-template-columns: 1fr; gap: 18px; padding-top: 36px; padding-bottom: 28px; }
+  .trio, .tiles, .feats, .method dl { grid-template-columns: 1fr 1fr; }
+  .steps { grid-template-columns: 1fr 1fr; }
+  .check { grid-template-columns: 1fr; }
+  .parts { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 640px) {
+  html { scroll-padding-top: 112px; }
+  .top .wrap { flex-wrap: wrap; height: auto; padding-top: 10px; padding-bottom: 10px; gap: 8px; }
+  .top .btn { margin-left: auto; }
+  .links { order: 3; flex-basis: 100%; margin: 0 -10px; }
+  section { padding: 52px 0; }
+  .trio, .feats, .method dl, .steps, .parts, .two { grid-template-columns: 1fr; }
+  .anatomy { padding: 16px; }
+  .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .tile span { display: none; }
+  .tile b { font-size: 15px; hyphens: auto; }
+  .compass { padding: 16px; }
+  .cp-wrap { padding-left: 12px; padding-right: 12px; }
+  .evidence div { flex-direction: column; gap: 4px; }
+}
+@media (min-width: 901px) and (max-height: 820px) {
+  .hero { padding-top: 32px; padding-bottom: 24px; }
+  .hero h1 { font-size: clamp(34px, 4.2vw, 48px); }
+  .eyebrow { margin-bottom: 12px; }
+  .compass { padding: 16px 20px 18px; }
+  .sc { padding-top: 6px; padding-bottom: 6px; }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }
+</style>
+</head>
+<body>
+<div id="view-home">
+<a class="skip" href="#top">Zum Inhalt springen</a>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="#top"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/></svg>KI-Kompass</a>
+    <nav class="links" aria-label="Hauptnavigation">
+      <a href="#kompass">Kompass-Check</a>
+      <a href="#ampel">Die Ampel</a>
+      <a href="#playbook-info">Playbook</a>
+      <a href="#gute-prompts">Gute Prompts</a>
+      <a href="#check">Abgabe-Check</a>
+      <a href="#daten">Unsere Daten</a>
+    </nav>
+    <a class="btn primary sm" href="playbook.html">Playbook öffnen</a>
+  </div>
+</header>
+
+<main id="top" tabindex="-1">
+  <div class="wrap hero">
+    <div>
+      <h1>Mit KI studieren, ohne das Denken abzugeben.</h1>
+    </div>
+    <div>
+      <p class="lead">Das Playbook zeigt dir für typische Studienaufgaben, welche Prompts helfen, wo KI dich weiterbringt und wo sie dich ausbremst.</p>
+      <div class="cta">
+        <a class="btn primary" href="playbook.html">Playbook öffnen</a>
+        <a class="btn" href="#check">Zu den Check-Fragen</a>
+      </div>
+      <p class="test-hint" id="test-hint-p" hidden><a id="test-hint" href="#" target="_blank" rel="noopener noreferrer">Hilf uns beim Test: 10 Minuten, anonym →</a></p>
+    </div>
+  </div>
+
+  <div class="wrap cp-wrap">
+
+    <div class="compass" id="kompass" aria-labelledby="compass-title">
+      <h2 id="compass-title">Kompass-Check</h2>
+      <p class="sub">Wähle eine Situation und sieh, wohin die Nadel zeigt.</p>
+      <div class="cp-grid">
+      <svg class="gauge" viewBox="0 0 400 250" role="img" aria-label="Halbkreis-Anzeige in drei Zonen: Unterstützung, Aufpassen, Ersatz. Die Nadel zeigt auf die Zone der gewählten Situation.">
+        <g id="segs"></g>
+        <g id="needle" class="needle">
+          <path d="M200 74 L193 190 L207 190 Z" fill="var(--ink)"/>
+        </g>
+        <circle cx="200" cy="190" r="12" fill="var(--ink)"/>
+        <circle cx="200" cy="190" r="5" fill="var(--surface)"/>
+        <text class="axis" x="36" y="212">Unterstützung</text>
+        <text class="axis" x="364" y="212" text-anchor="end">Ersatz</text>
+        <text class="zone-label" id="g-label" x="200" y="244" text-anchor="middle">Wähle eine Situation</text>
+      </svg>
+      <div class="cp-list">
+        <div class="sc-title" id="sc-title">Ich möchte KI nutzen, um …</div>
+        <div class="sc-list" id="scenario" role="radiogroup" aria-labelledby="sc-title"><noscript><p>Der Kompass-Check braucht JavaScript.</p></noscript></div>
+      </div>
+      <div class="verdict" id="verdict" aria-live="polite">
+        <strong>Noch keine Situation gewählt</strong>
+        <span>Die Einschätzung erscheint hier.</span>
+      </div>
+      </div>
+    </div>
+  </div>
+
+  <section id="ampel">
+    <div class="wrap">
+      <div class="head">
+        <h2>Eine Frage steht hinter jeder Farbe</h2>
+        <p>Wir bewerten nicht das Tool, sondern was es mit deinem Lernen macht. Hilft es dir, mehr zu verstehen, oder nimmt es dir genau die Arbeit ab, für die du studierst?</p>
+      </div>
+      <div class="trio">
+        <div class="box lg g"><h3><i class="dot g"></i>Grün: Unterstützung</h3><p>KI unterstützt dich und erweitert, was du kannst. Du bleibst Autor:in und kannst das Ergebnis selbst erklären. <span class="term">Fachbegriff: Augmentation</span></p></div>
+        <div class="box lg y"><h3><i class="dot y"></i>Gelb: Mit Vorsicht</h3><p>Nützlich, aber fehleranfällig. Du musst prüfen, nachrecherchieren und die Regeln deiner Lehrenden kennen.</p></div>
+        <div class="box lg r"><h3><i class="dot r"></i>Rot: Ersatz oder Regelbruch</h3><p>KI übernimmt die Leistung, die bewertet wird, oder du verletzt Datenschutz und Prüfungsordnung.</p></div>
+      </div>
+      <div class="rule">
+        <h3>So entscheiden wir die Farbe</h3>
+        <ol>
+          <li><b>Wer liefert den Inhalt?</b> Grün, wenn das Material und die Gedanken von dir kommen und die KI fragt, prüft oder ordnet. Gelb, sobald die KI selbst Inhalte liefert, die du prüfen musst.</li>
+          <li><b>Wird genau das bewertet?</b> Übernimmt die KI die Leistung, die geprüft wird, ist es Rot.</li>
+          <li><b>Was kann schiefgehen?</b> Erfundene Fakten und Quellen machen einen Prompt mindestens Gelb, Verstöße gegen Datenschutz oder Prüfungsregeln Rot.</li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <section id="playbook-info">
+    <div class="wrap">
+      <div class="head">
+        <h2>Was hast du gerade vor?</h2>
+        <p>Das Playbook sortiert Prompts nach typischen Studienaufgaben, jeweils mit Ampel-Einschätzung. Wähle eine Aufgabe und du siehst nur die passenden Prompts, die sinnvollen zuerst.</p>
+      </div>
+      <div class="tiles" id="tasks"></div>
+      <ul class="feats">
+        <li><b>Prompt-Set</b>Mehrere Prompts in eine Reihenfolge bringen und auf einmal kopieren.</li>
+        <li><b>Lücken ausfüllen</b>Dein Fach und deine Angaben werden direkt in die Prompts eingesetzt.</li>
+        <li><b>Direktstart</b>Mit einem Klick in Claude, ChatGPT oder Gemini öffnen.</li>
+      </ul>
+      <a class="btn primary more" href="playbook.html">Ganzes Playbook öffnen</a>
+    </div>
+  </section>
+
+  <section id="gute-prompts">
+    <div class="wrap">
+      <div class="head">
+        <h2>So sind unsere Prompts gebaut</h2>
+        <p>Du musst die Prompts nicht auswendig kennen. Wenn du das Muster verstehst, schreibst du eigene, bei denen du selbst weiterdenkst.</p>
+      </div>
+      <div class="anatomy">
+        <p class="example"><span class="part"><span class="nw"><i>1</i>Hier</span> sind meine Notizen aus der Vorlesung zu [Thema]: [Notizen].</span> <span class="part"><span class="nw"><i>2</i>Ordne</span> sie in eine Gliederung.</span> <span class="part"><span class="nw"><i>3</i>Ergänze</span> nichts Neues,</span> <span class="part"><span class="nw"><i>4</i>sondern</span> markiere nur Lücken und Unklarheiten, die ich nachprüfen sollte.</span></p>
+        <ol class="parts">
+          <li><b><span>1</span>Kontext</b>Die KI kennt deine Situation nicht. Fach, Thema und dein eigenes Material machen die Antwort brauchbar.</li>
+          <li><b><span>2</span>Auftrag</b>Konkret und mit Umfang: Rückfragen, Kritikpunkte oder Übungsfragen statt „schreib mir was dazu“.</li>
+          <li><b><span>3</span>Grenze</b>Sag, was die KI nicht tun soll. So bleibt das Denken bei dir.</li>
+          <li><b><span>4</span>Prüfauftrag</b>Lass dir Lücken, Unsicherheiten oder Textstellen nennen, damit du das Ergebnis prüfen kannst.</li>
+        </ol>
+      </div>
+      <div class="box tips">
+        <h3>Nach der Antwort</h3>
+        <ul>
+          <li><b>Nachhaken:</b> „Woher weißt du das?“ oder „Was spricht dagegen?“</li>
+          <li><b>Skeptisch bleiben:</b> KI-Antworten klingen sicher, auch wenn sie falsch sind. Quellen, Zahlen und Zitate prüfst du im Original.</li>
+          <li><b>Widerspruch einfordern:</b> KI stimmt dir gern zu. Bitte ausdrücklich um Kritik an deinem Text oder deiner These.</li>
+          <li><b>Daten schützen:</b> Nutze, wenn vorhanden, den KI-Zugang deiner Hochschule und gib keine personenbezogenen Daten ein.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section id="check">
+    <div class="wrap">
+      <div class="head">
+        <h2>Fünf Fragen, bevor du etwas abgibst</h2>
+        <p>Hake ab, was auf dich zutrifft. Fehlt ein Haken, weißt du, was noch zu tun ist.</p>
+      </div>
+      <div class="check">
+        <ul class="checklist" id="checklist"></ul>
+        <div class="result" id="check-result" aria-live="polite"></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="zielgruppe">
+    <div class="wrap">
+      <div class="head">
+        <h2>Für wen ist das Playbook?</h2>
+        <p>Für Studierende aller Fächer, die KI schon nutzen oder gerade damit anfangen und dabei sicher bleiben wollen.</p>
+      </div>
+      <div class="trio">
+        <div class="box"><h3>Einsteiger:innen</h3><p>Du bist unsicher, wofür KI im Studium taugt und was erlaubt ist. Die Ampel gibt dir Orientierung.</p></div>
+        <div class="box"><h3>Vielnutzer:innen</h3><p>Du nutzt KI täglich und willst reflektierter damit arbeiten. Die Check-Fragen zeigen blinde Flecken.</p></div>
+        <div class="box"><h3>Alle Fächer</h3><p>Die Prompts enthalten Platzhalter für dein Fach und dein Thema und passen sich dadurch deiner Aufgabe an.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="daten" class="band" aria-labelledby="daten-h">
+    <div class="wrap">
+      <p class="src" id="d-src"></p>
+      <h2 id="daten-h">KI spart Zeit. Ob man dabei lernt, ist offen.</h2>
+      <p class="d-lead" id="d-lead"></p>
+      <div class="figs" id="d-figs"></div>
+
+      <figure class="lik">
+        <figcaption><b>Zustimmung zu neun Aussagen</b><span id="lik-n"></span></figcaption>
+        <ul class="lik-key" id="lik-key"></ul>
+        <div id="lik"></div>
+        <details class="tbl"><summary>Alle Antworten als Tabelle</summary><div class="tbl-w"><table id="lik-t"></table></div></details>
+      </figure>
+
+      <div class="lists" id="lists"></div>
+
+      <h3 class="d-h3">Was andere Studien zeigen</h3>
+      <p class="d-sub">Unsere Umfrage ist klein. Größere Studien zeigen: Fast alle Studierenden nutzen KI, aber viele fühlen sich dabei allein gelassen.</p>
+      <ol class="made res" id="res"></ol>
+
+      <div class="exp" id="exp"></div>
+
+      <h3 class="d-h3">Unsere Zahlen im Vergleich</h3>
+      <p class="d-sub">Die Studien stellen andere Fragen mit anderen Antwortskalen und Zielgruppen. Die Zahlen sind deshalb nur grob vergleichbar.</p>
+      <div class="vgl-w"><table class="vgl" id="vgl"></table></div>
+
+      <h3 class="d-h3">Was wir daraus gemacht haben</h3>
+      <ol class="made" id="made"></ol>
+
+      <h3 class="d-h3">Stimmen aus der Umfrage</h3>
+      <div class="quotes">
+        <blockquote>„Zu wissen, ob die Antworten richtig sind.“</blockquote>
+        <blockquote>„Lernen verlernen.“</blockquote>
+        <blockquote>„Welche KI darf man nutzen? Wofür? Was sind gute Prompts? Wie kann man die Richtigkeit überprüfen?“</blockquote>
+      </div>
+
+      <h3 class="d-h3">So haben wir erhoben</h3>
+      <dl class="meth">
+        <div><dt>Umfrage</dt><dd id="m-umfrage"></dd></div>
+        <div><dt>Recherche</dt><dd id="m-recherche"></dd></div>
+        <div><dt>Test</dt><dd>Geplant: Studierende lösen mit dem Playbook konkrete Aufgaben. Wir messen, ob sie die Aufgaben schaffen, wie gut sie mit der Seite zurechtkommen und was sie vorher und nachher über den Umgang mit KI wissen. Die Ergebnisse folgen hier.</dd></div>
+      </dl>
+      <p class="d-note" id="d-note"></p>
+
+      <h3 class="d-h3">Quellen</h3>
+      <ol class="quellen" id="quellen"></ol>
+    </div>
+  </section>
+
+  <section id="vorgehen">
+    <div class="wrap">
+      <div class="head">
+        <h2>Unser Vorgehen</h2>
+        <p>Das Playbook baut auf eigenen Erhebungen auf. Team KI-Kompass: Valon Samahodaj, Can Kaan Niyet, Helena Maria Kröning, Leni Kroll, Marlon Elias Irmer, Maksymilian Hewa und Aida Milana Denal.</p>
+      </div>
+      <ol class="steps">
+        <li><b>Umfrage</b><span>Wie nutzen Mitstudierende KI heute?</span><em id="st-umfrage">Abgeschlossen</em></li>
+        <li><b>Recherche</b><span>Was zeigen andere Studien zu KI im Studium?</span><em id="st-recherche">Abgeschlossen</em></li>
+        <li><b>Prototyp</b><span>Playbook, Ampel und Kompass-Check entwickeln.</span><em>Steht, wird nach dem Test überarbeitet</em></li>
+        <li><b>Test</b><span>Mit einer kleinen Gruppe ausprobieren und verbessern.</span><em>Läuft jetzt, mit der veröffentlichten Seite</em></li>
+      </ol>
+    </div>
+  </section>
+
+  <section id="feedback" hidden>
+    <div class="wrap">
+      <div class="head">
+        <h2>Teste den KI-Kompass mit uns</h2>
+        <p>Zehn Minuten: ein paar Fragen vorher, drei kleine Aufgaben auf dieser Seite, ein paar Fragen nachher. Deine Antworten sind anonym und helfen uns, die Seite zu verbessern.</p>
+      </div>
+      <a class="btn primary" id="feedback-link" href="#" target="_blank" rel="noopener noreferrer">Zum Test (Google-Formular)</a>
+    </div>
+  </section>
+
+  <section id="datenschutz">
+    <div class="wrap">
+      <div class="head">
+        <h2>Datenschutz und Impressum</h2>
+      </div>
+      <div class="two">
+        <div class="box">
+          <h3>Was mit deinen Daten passiert</h3>
+          <p>Keine Cookies, kein Tracking und keine eingebundenen Schriften oder Dienste von Dritten. Studienfach, ausgefüllte Lücken und dein Prompt-Set speichert die Seite nur in deinem Browser. Erst wenn du „Direkt öffnen“ nutzt, geht der Prompt-Text an den gewählten KI-Anbieter.</p>
+          <p class="note">Die Seite wird über GitHub Pages bereitgestellt. Dabei verarbeitet GitHub technische Zugriffsdaten wie IP-Adressen.</p>
+          <button type="button" class="btn sm" id="wipe">Meine Eingaben löschen</button>
+        </div>
+        <div class="box">
+          <h3>Impressum</h3>
+          <p>Valon Samahodaj, Can Kaan Niyet, Helena Maria Kröning, Leni Kroll, Marlon Elias Irmer, Maksymilian Hewa und Aida Milana Denal<br>HTW Berlin, Betriebswirtschaftslehre<br>Kontakt: <a href="mailto:valon.samahodaj@student.htw-berlin.de">valon.samahodaj@student.htw-berlin.de</a><br>Studentisches Projekt ohne kommerzielle Absicht.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div>
+      <p><strong>KI-Kompass</strong> – ein Projekt von Team KI-Kompass. Wir heben das Studium auf ein neues Niveau.</p>
+      <p>Dieses Playbook ersetzt keine Vorgaben deiner Hochschule. Maßgeblich sind Prüfungsordnung und die Regeln der jeweiligen Lehrperson.</p>
+      <p><a href="#datenschutz">Datenschutz und Impressum</a></p>
+    </div>
+    <button type="button" class="btn sm" id="theme">Hell / Dunkel</button>
+  </div>
+</footer>
+</div>
+
+
+
+<script>
+const SCENARIOS = [
+  { go: "aufgabe/lernen", t: "ein Thema in einfachen Worten erklären lassen", l: "g", h: "Sinnvolle Unterstützung", d: "Du nutzt KI wie eine Nachhilfe. Prüfe das Gelernte danach mit eigenen Worten." },
+  { go: "aufgabe/schreiben", t: "Feedback zu meinem selbst geschriebenen Text holen", l: "g", h: "Sinnvolle Unterstützung", d: "Dein Text bleibt dein Text. Du entscheidest, welche Vorschläge du übernimmst." },
+  { go: "aufgabe/lernen", t: "Übungsfragen aus meinen Skripten erstellen", l: "g", h: "Sinnvolle Unterstützung", d: "Aktives Abfragen ist eine der wirksamsten Lernmethoden. Prüfe Antworten gegen dein Material." },
+  { go: "aufgabe/lesen", t: "einen Fachtext zusammenfassen, den ich nicht gelesen habe", l: "y", h: "Mit Vorsicht", d: "Zusammenfassungen lassen Details weg oder erfinden sie. Lies zumindest die Schlüsselstellen im Original." },
+  { go: "aufgabe/recherche", t: "Literatur und Quellen vorschlagen lassen", l: "y", h: "Mit Vorsicht", d: "KI erfindet Quellen, die echt klingen. Jede Angabe muss in einer Datenbank oder Bibliothek nachprüfbar sein." },
+  { go: "fach/3", t: "Code schreiben lassen, den ich nicht verstehe", l: "y", h: "Mit Vorsicht", d: "Lass dir jede Zeile erklären und teste selbst. Was du nicht erklären kannst, solltest du nicht abgeben." },
+  { go: "lieber-nicht", t: "Abschnitte meiner Hausarbeit schreiben und abgeben", l: "r", h: "Ersatz des eigenen Denkens", d: "Die bewertete Leistung kommt nicht von dir. Das ist Lernverlust und meist ein Regelverstoß." },
+  { go: "lieber-nicht", t: "KI-Text als eigene Leistung abgeben, obwohl es verboten ist", l: "r", h: "Regelbruch", d: "Prüfe die Prüfungsordnung und frage im Zweifel bei der Lehrperson nach, bevor du KI einsetzt." },
+  { go: "lieber-nicht", t: "vertrauliche Daten (Interviews, Klausuren) in einen Chatbot laden", l: "r", h: "Datenschutzrisiko", d: "Personenbezogene und vertrauliche Daten gehören nicht in öffentliche KI-Dienste." }
+];
+
+const CHECKS = [
+  "Ich habe das Ergebnis der KI geprüft (Fakten, Quellen, Zahlen).",
+  "Ich könnte den Inhalt ohne KI selbst erklären.",
+  "Die Prüfungsordnung und meine Lehrperson erlauben diese Nutzung.",
+  "Ich habe keine vertraulichen oder personenbezogenen Daten eingegeben.",
+  "Ich habe meine KI-Nutzung so angegeben, wie es meine Hochschule verlangt (z. B. in der Eigenständigkeitserklärung)."
+];
+
+/* Gleiche Aufgaben wie im Playbook; ein Klick öffnet das Playbook direkt bei der Aufgabe */
+const TASKS = [
+  { k: "recherche", t: "Recherchieren", d: "Thema eingrenzen, Suchbegriffe finden, Quellen einordnen", ic: '<circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/>' },
+  { k: "lesen", t: "Lesen und zusammenfassen", d: "Texte verstehen und eigene Zusammenfassungen prüfen", ic: '<path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z"/><path d="M22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z"/>' },
+  { k: "schreiben", t: "Schreiben", d: "Gliederung, Feedback auf eigene Texte, Abschlussarbeit", ic: '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/>' },
+  { k: "lernen", t: "Lernen und Klausur", d: "Abfragen lassen, Konzepte erklären, Lernmaterial", ic: '<path d="M22 10 12 5 2 10l10 5 10-5z"/><path d="M6 12v5c0 1.5 3 3 6 3s6-1.5 6-3v-5"/>' },
+  { k: "praesentieren", t: "Präsentieren", d: "Vortrag aufbauen, Folien prüfen, mündliche Prüfung üben", ic: '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M12 16v4M8 20h8"/>' },
+  { k: "organisieren", t: "Organisieren und Team", d: "Gruppenarbeit, Vorlagen, E-Mails, Bewerbung", ic: '<circle cx="9" cy="8" r="3"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.5"/><path d="M17 14.5c2.5 0 4 1.8 4 4.5"/>' }
+];
+
+const LABELS = { g: "Grün", y: "Gelb", r: "Rot" };
+const ANGLE = { g: -60, y: 0, r: 60 };
+const PB = "playbook.html";
+const ZONE_NAME = { g: "Unterstützung", y: "Aufpassen", r: "Ersatz" };
+const $ = id => document.getElementById(id);
+
+/* Kompass-Check */
+const ZONES = ["g", "y", "r"], SEG_N = 21, SEG_STEP = 180 / SEG_N;
+function pt(r, deg) { const t = deg * Math.PI / 180; return (200 + r * Math.sin(t)).toFixed(1) + " " + (190 - r * Math.cos(t)).toFixed(1); }
+$("segs").innerHTML = Array.from({ length: SEG_N }, (_, i) => {
+  const a0 = -90 + i * SEG_STEP + 1.1, a1 = -90 + (i + 1) * SEG_STEP - 1.1, z = ZONES[Math.floor(i / 7)];
+  return `<path class="seg ${z}" d="M ${pt(168, a0)} L ${pt(168, a1)} L ${pt(126, a1)} L ${pt(126, a0)} Z" style="transition-delay:${(i % 7) * 40}ms"/>`;
+}).join("");
+const picker = $("scenario");
+picker.innerHTML = SCENARIOS.map((s, i) => `<button type="button" class="sc" role="radio" aria-checked="false" tabindex="${i ? -1 : 0}" data-i="${i}">${s.t}</button>`).join("");
+const radios = [...picker.querySelectorAll(".sc")];
+function showScenario(i, focus) {
+  radios.forEach((b, j) => { b.setAttribute("aria-checked", String(j === i)); b.tabIndex = j === i ? 0 : -1; });
+  if (focus) radios[i].focus();
+  const s = SCENARIOS[i];
+  $("needle").style.transform = `rotate(${ANGLE[s.l]}deg)`;
+  $("segs").querySelectorAll(".seg").forEach(p => p.classList.toggle("on", p.classList.contains(s.l)));
+  $("g-label").textContent = ZONE_NAME[s.l];
+  $("verdict").className = "verdict " + s.l;
+  $("verdict").innerHTML = `<strong>${LABELS[s.l]}: ${s.h}</strong><span>${s.d}</span><a class="go" href="${PB}#${s.go}">${s.l === "r" ? "Was du stattdessen tun kannst" : "Passende Prompts ansehen"} →</a>`;
+}
+picker.addEventListener("click", e => {
+  const b = e.target.closest(".sc"); if (!b) return;
+  showScenario(+b.dataset.i);
+  const r = $("verdict").getBoundingClientRect();
+  if (r.bottom > innerHeight) $("verdict").scrollIntoView({ block: "nearest", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+});
+picker.addEventListener("keydown", e => {
+  const i = radios.indexOf(document.activeElement); if (i < 0) return;
+  const step = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key];
+  if (step) { e.preventDefault(); showScenario((i + step + radios.length) % radios.length, true); }
+});
+
+/* Recherche: kommt aus daten/recherche.json (Quellen vom Team) */
+const RESEARCH = {"_hinweis": "Rechercheergebnisse des Teams aus 'KI-Kompass Recherche.md'. Zahlen nur mit Quelle eintragen. 'quelle' verweist auf eine id unter 'quellen'. In 'vergleich' holt 'wir' den eigenen Wert aus der Umfrage (siehe startseite-vorlage.html, WIR).", "fakten": [{"zahl": "91,6 %", "aussage": "der Studierenden in Deutschland nutzen KI-Tools im Studium. 2023 waren es noch 63,2 %.", "n": "4.910 Befragte", "quelle": "garrel"}, {"zahl": "92 %", "aussage": "der Studierenden in Großbritannien nutzen KI, 88 % auch für Prüfungsleistungen. Nur 36 % haben von ihrer Hochschule eine Schulung bekommen.", "n": "1.041 Befragte", "quelle": "hepi"}, {"zahl": "58 %", "aussage": "der Studierenden weltweit fühlen sich nicht ausreichend KI-kompetent.", "n": "3.839 Befragte", "quelle": "dec"}, {"zahl": "51 %", "aussage": "der Studierenden in Deutschland erleben (eher) keine Unterstützung durch ihre Hochschule beim Thema KI.", "n": "", "quelle": "dzhw"}], "experiment": {"titel": "Wie man KI nutzt, entscheidet über den Lerneffekt", "text": "Feldexperiment mit fast 1.000 Schülerinnen und Schülern in Mathematik. Eine Gruppe übte mit normalem GPT-4, eine mit einer Tutor-Version, die nur Hinweise statt Lösungen gab, eine ohne KI. Danach schrieben alle eine Prüfung ohne KI.", "werte": [{"zahl": "+48 %", "text": "bessere Übungsergebnisse mit normalem GPT-4"}, {"zahl": "−17 %", "text": "schlechter in der Prüfung danach als die Gruppe ohne KI"}, {"zahl": "+127 %", "text": "bessere Übungsergebnisse mit der Tutor-Version, die negativen Effekte blieben weitgehend aus"}], "fazit": "Genau so arbeiten die Prompts im Playbook: Rückfragen und Hinweise statt fertiger Lösungen.", "quelle": "bastani"}, "vergleich": [{"thema": "Nutzen KI täglich im Studium", "wir": "taeglich", "andere": "46,5 %", "detail": "Wintersemester 2025/26, 28.584 Befragte", "quelle": "che2026"}, {"thema": "Nutzen ChatGPT", "wir": "chatgpt", "andere": "81,5 %", "detail": "kostenlose Version, Anfang 2025", "quelle": "garrel"}, {"thema": "Sehen ein Problem in falschen Antworten", "wir": "richtigkeit", "andere": "52 %", "detail": "sehen Fehler und Falschaussagen als großen Nachteil", "quelle": "dzhw"}, {"thema": "Sehen ein Problem beim Datenschutz", "wir": "datenschutz", "andere": "41 %", "detail": "Datenschutzbedenken als großer Nachteil", "quelle": "dzhw"}, {"thema": "Kennen die KI-Regeln ihrer Hochschule", "wir": "regeln", "andere": "37 %", "detail": "kannten Anfang 2024 die Regeln ihrer Hochschule", "quelle": "bitkom2024"}, {"thema": "Sagen, KI spart Zeit", "wir": "zeit", "andere": "58 %", "detail": "sehen großen Vorteil darin, dass KI Aufgaben beschleunigt", "quelle": "dzhw"}, {"thema": "Wünschen sich Hilfe beim Prompten", "wir": "prompts", "andere": "31 %", "detail": "wünschen sich eine Weiterbildung zum Prompten (Universität Hamburg)", "quelle": "preiss"}], "quellen": [{"id": "garrel", "kurz": "von Garrel & Mayer, 2025", "lang": "von Garrel, J. & Mayer, J. (2025): Studie zur KI-Nutzung im Studium. Hochschule Darmstadt. Pressemitteilung idw, 21.03.2025.", "url": "https://idw-online.de/de/news849363"}, {"id": "che2026", "kurz": "CHE, 2026", "lang": "CHE Centrum für Hochschulentwicklung (2026): Rund die Hälfte der Studierenden nutzt KI täglich. Pressemitteilung, idw, 22.07.2026.", "url": "https://idw-online.de/de/news874925"}, {"id": "dzhw", "kurz": "Marczuk et al., 2025", "lang": "Marczuk, A., Multrus, F., Hinz, T. & Strauß, S. (2025): Künstliche Intelligenz (KI) im Studienalltag. DZHW Brief 02/2025.", "url": "https://kops.uni-konstanz.de/server/api/core/bitstreams/8d6d5461-fb3d-4a09-abde-4f47e4f3832e/content"}, {"id": "hepi", "kurz": "HEPI, 2025", "lang": "HEPI (2025): Student Generative AI Survey 2025.", "url": "https://www.hepi.ac.uk/reports/student-generative-ai-survey-2025/"}, {"id": "dec", "kurz": "Digital Education Council, 2024", "lang": "Digital Education Council (2024): Global AI Student Survey 2024. Berichtet in: Campus Technology, 28.08.2024.", "url": "https://campustechnology.com/articles/2024/08/28/survey-86-of-students-already-use-ai-in-their-studies.aspx"}, {"id": "bastani", "kurz": "Bastani et al., 2025", "lang": "Bastani, H. et al. (2025): Generative AI without guardrails can harm learning: Evidence from high school mathematics. PNAS, 122.", "url": "https://papers.ssrn.com/abstract=4895486"}, {"id": "bitkom2024", "kurz": "Bitkom, 2024", "lang": "Bitkom (2024): Befragung von 506 Studierenden. Berichtet in: News4teachers, 23.03.2024.", "url": "https://www.news4teachers.de/?p=138159"}, {"id": "preiss", "kurz": "Preiß et al., 2025", "lang": "Preiß et al. (2025): ChatGPT and Me. Hamburger Zentrum für Universitäres Lehren und Lernen, Universität Hamburg.", "url": "https://www.pedocs.de/volltexte/2025/34226/pdf/Preiss_et_al_2025_ChatGPT_and_Me.pdf"}]};
+
+/* Umfrage: Kennzahlen kommen aus daten/auswertung.json (quellen/auswertung.py) */
+const SURVEY = {"n": 49, "raw": 50, "dropped": 1, "offen_von": "9. November 2026", "offen_bis": "23. November 2026", "von": "9. November 2026", "bis": "16. November 2026", "nutzung": {"ja": 43, "n": 48, "p": 90, "taeglich": 22, "taeglich_p": 46}, "stichprobe": {"erstsemester": 32, "n_sem": 47, "wirtschaft": 19, "n_fach": 45}, "pruefen": {"oft": 20, "selten": 13, "n": 46}, "nutzen": [{"label": "KI spart mir Zeit", "n": 49, "counts": [5, 2, 4, 7, 31], "agree": 78, "disagree": 14}, {"label": "KI hilft mir, komplexe Inhalte zu verstehen", "n": 49, "counts": [5, 2, 3, 14, 25], "agree": 80, "disagree": 14}, {"label": "KI steigert meine Produktivität", "n": 49, "counts": [8, 9, 9, 12, 11], "agree": 47, "disagree": 35}, {"label": "KI verbessert mein Lernen", "n": 49, "counts": [5, 10, 15, 11, 8], "agree": 39, "disagree": 31}], "kompetenz": [{"label": "Ich kann KI-Antworten kritisch bewerten", "n": 47, "counts": [1, 13, 10, 13, 10], "agree": 49, "disagree": 30}, {"label": "Ich kenne die Grenzen von KI", "n": 47, "counts": [5, 10, 9, 16, 7], "agree": 49, "disagree": 32}, {"label": "Ich weiß, wie man gute Prompts formuliert", "n": 46, "counts": [1, 9, 16, 14, 6], "agree": 43, "disagree": 22}, {"label": "Ich kenne die KI-Richtlinien meiner Hochschule", "n": 47, "counts": [8, 14, 9, 8, 8], "agree": 34, "disagree": 47}, {"label": "Ich wünsche mir mehr Unterstützung", "n": 47, "counts": [5, 6, 13, 16, 7], "agree": 49, "disagree": 23}], "tools": [{"label": "ChatGPT", "n": 39, "p": 80}, {"label": "Claude", "n": 19, "p": 39}, {"label": "Gemini", "n": 16, "p": 33}, {"label": "Perplexity", "n": 6, "p": 12}, {"label": "Microsoft Copilot", "n": 3, "p": 6}], "aufgaben": [{"label": "Texte zusammenfassen", "n": 37, "p": 76}, {"label": "Recherche", "n": 30, "p": 61}, {"label": "Prüfungsvorbereitung", "n": 26, "p": 53}, {"label": "Hausarbeiten", "n": 21, "p": 43}, {"label": "Präsentationen", "n": 20, "p": 41}, {"label": "Brainstorming", "n": 16, "p": 33}, {"label": "Übersetzen", "n": 15, "p": 31}, {"label": "Lernkarten erstellen", "n": 15, "p": 31}, {"label": "Programmieren", "n": 8, "p": 16}], "probleme": [{"label": "Unsicher, ob es stimmt", "n": 38, "p": 78}, {"label": "Ungenaue Antworten", "n": 32, "p": 65}, {"label": "Fehlende Quellen", "n": 30, "p": 61}, {"label": "Unklare Hochschulregeln", "n": 18, "p": 37}, {"label": "Datenschutz", "n": 14, "p": 29}, {"label": "Prompts formulieren", "n": 7, "p": 14}], "wuensche": [{"label": "Sammlung guter Prompts", "n": 25, "p": 51}, {"label": "Praxisbeispiele aus dem Studium", "n": 20, "p": 41}, {"label": "Leitfaden zur KI-Nutzung", "n": 19, "p": 39}, {"label": "Infos zu Prüfungsregeln", "n": 16, "p": 33}, {"label": "Workshops", "n": 16, "p": 33}, {"label": "Infos zum Datenschutz", "n": 12, "p": 24}, {"label": "Keine Unterstützung nötig", "n": 7, "p": 14}]};
+{
+  const D = SURVEY, el = (id) => $(id);
+  const esc = (v) => String(v).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+  const find = (arr, label) => arr.find((x) => x.label === label);
+  const zeit = D.nutzen[0], lernen = find(D.nutzen, "KI verbessert mein Lernen"), regeln = find(D.kompetenz, "Ich kenne die KI-Richtlinien meiner Hochschule");
+  const prompts = find(D.kompetenz, "Ich weiß, wie man gute Prompts formuliert");
+  const P = (k) => find(D.probleme, k), A = (k) => find(D.aufgaben, k), W = (k) => find(D.wuensche, k);
+
+  el("d-src").textContent = `Umfrage unter ${D.n} Studierenden, ${D.offen_von.replace(/ 2026$/, "")} bis ${D.offen_bis}`;
+  el("d-lead").innerHTML = `<b>${zeit.agree} %</b> sagen, KI spart ihnen Zeit. Nur <b>${lernen.agree} %</b> sagen, KI verbessert ihr Lernen. Genau in diese Lücke zielt das Playbook: Prompts, bei denen du selbst weiterdenkst, statt nur schneller fertig zu sein.`;
+  el("d-figs").innerHTML = [
+    [D.nutzung.p, "nutzen KI im Studium", `${D.nutzung.taeglich_p} % täglich · n = ${D.nutzung.n}`],
+    [P("Unsicher, ob es stimmt").p, "sind unsicher, ob die Antworten stimmen", `n = ${D.n}`],
+    [regeln.disagree, "kennen die KI-Regeln ihrer Hochschule nicht", `n = ${regeln.n}`],
+    [W("Sammlung guter Prompts").p, "wünschen sich eine Sammlung guter Prompts", "häufigster Wunsch · n = " + D.n],
+  ].map(([v, t, s]) => `<div><b>${v} %</b><span>${t}</span><small>${s}</small></div>`).join("");
+
+  /* Zustimmung als geteilter Balken, mittig um „Neutral“ */
+  const LV = ["Stimme gar nicht zu", "Stimme eher nicht zu", "Neutral", "Stimme eher zu", "Stimme voll zu"];
+  el("lik-key").innerHTML = LV.map((l, i) => `<li><i style="background: var(--l${i})"></i>${l}</li>`).join("");
+  el("lik-n").textContent = `Anteil an allen, die die Aussage beantwortet haben (n = ${Math.min(...D.kompetenz.map((x) => x.n))} bis ${D.n})`;
+  /* Skala so wählen, dass die längste Seite fast bis an den Rand reicht */
+  const all = D.nutzen.concat(D.kompetenz);
+  const side = (x) => { const sh = x.counts.map((c) => (100 * c) / x.n); return [sh[0] + sh[1] + sh[2] / 2, sh[4] + sh[3] + sh[2] / 2]; };
+  const M = Math.max(...all.map((x) => Math.max(...side(x)))), k = 42 / M;
+  const row = (x) => {
+    const sh = x.counts.map((c) => (100 * c) / x.n), [lo, hi] = side(x);
+    const start = 50 - lo * k, end = 50 + hi * k;
+    const segs = x.counts.map((c, i) => c === 0 ? "" : `<i tabindex="0" style="width: ${sh[i]}%; background: var(--l${i})" data-tip="${esc(LV[i])}|${c} von ${x.n} (${Math.round(sh[i])} %)" aria-label="${esc(LV[i])}: ${c} von ${x.n}"></i>`).join("");
+    return `<div class="lr"><span>${esc(x.label)}</span><div class="lbar"><b class="lv" style="right: calc(${100 - start}% + 8px)" title="Ablehnung">${x.disagree} %</b><div class="lseg" style="left: ${start}%; width: ${end - start}%">${segs}</div><b class="lv a" style="left: calc(${end}% + 8px)" title="Zustimmung">${x.agree} %</b></div></div>`;
+  };
+  el("lik").innerHTML = `<div class="lik-g"><h4>Was KI bringt</h4>${D.nutzen.map(row).join("")}</div><div class="lik-g"><h4>Was Studierende sich zutrauen</h4>${D.kompetenz.map(row).join("")}</div>`;
+  el("lik-t").innerHTML = `<thead><tr><th>Aussage</th>${LV.map((l) => `<th>${l}</th>`).join("")}<th>n</th></tr></thead><tbody>` +
+    D.nutzen.concat(D.kompetenz).map((x) => `<tr><td>${esc(x.label)}</td>${x.counts.map((c) => `<td>${c}</td>`).join("")}<td>${x.n}</td></tr>`).join("") + "</tbody>";
+
+  /* Drei Ranglisten, eine Farbe, gemeinsame Skala 0 bis 100 % */
+  const list = (title, items, to, hit) => `<div><h3>${title}</h3><p>Mehrfachauswahl, Anteil an allen ${D.n} Befragten</p><ul class="bl">` +
+    items.map((x) => `<li${hit && !hit.includes(x.label) ? ' class="dim"' : ""}><div class="t"><span>${esc(x.label)}</span><b>${x.p} %</b></div><div class="tr"><i style="width: ${x.p}%"></i></div></li>`).join("") +
+    `</ul><p class="to">${to}</p></div>`;
+  el("lists").innerHTML =
+    list("Wofür sie KI nutzen", D.aufgaben.slice(0, 6), `Die fünf häufigsten Aufgaben sind die Einstiege im Playbook: <a href="${PB}#aufgabe/lesen">Lesen</a>, <a href="${PB}#aufgabe/recherche">Recherche</a>, <a href="${PB}#aufgabe/lernen">Lernen</a>, <a href="${PB}#aufgabe/schreiben">Schreiben</a>, <a href="${PB}#aufgabe/praesentieren">Präsentieren</a>.`, ["Texte zusammenfassen", "Recherche", "Prüfungsvorbereitung", "Hausarbeiten", "Präsentationen"]) +
+    list("Was ihnen Probleme macht", D.probleme, `Die drei größten Probleme betreffen die Verlässlichkeit. Deshalb enthalten die Prompts <a href="#gute-prompts">Prüfaufträge</a>.`, ["Unsicher, ob es stimmt", "Ungenaue Antworten", "Fehlende Quellen"]) +
+    list("Was sie sich wünschen", D.wuensche, `Der häufigste Wunsch ist das, was dieses Projekt baut: <a href="playbook.html">eine Sammlung guter Prompts</a>.`, ["Sammlung guter Prompts"]);
+
+  el("made").innerHTML = [
+    [A("Texte zusammenfassen").p, "fassen Texte mit KI zusammen.", "Die Prompts unter „Lesen und zusammenfassen“ verlangen Textstellen zu jeder Aussage und fragen dein Verständnis ab."],
+    [P("Unsicher, ob es stimmt").p, `sind unsicher, ob Antworten stimmen, ${P("Fehlende Quellen").p} % vermissen Quellen.`, "Gelbe Prompts enthalten einen Prüfauftrag. Die erste Check-Frage fragt, ob du Fakten, Quellen und Zahlen geprüft hast."],
+    [regeln.disagree, "kennen die KI-Regeln ihrer Hochschule nicht.", "Rot in der Ampel steht auch für Regelbruch. Zwei Check-Fragen betreffen Prüfungsordnung und Kennzeichnung."],
+    [prompts.agree, "trauen sich zu, gute Prompts zu formulieren.", "Der Abschnitt „So sind unsere Prompts gebaut“ zeigt das Muster, damit du eigene schreiben kannst."],
+    [lernen.agree, `sagen, KI verbessert ihr Lernen (Zeit sparen: ${zeit.agree} %).`, "Daher die Ampel: Sie bewertet, ob KI dich unterstützt oder dir das Denken abnimmt."],
+  ].map(([v, f, d]) => `<li><b>${v} %</b><span>${f}</span><span>${d}</span></li>`).join("");
+
+  el("m-umfrage").textContent = `Online-Fragebogen mit 23 Fragen, geöffnet vom ${D.offen_von.replace(/ 2026$/, "")} bis ${D.offen_bis}. Die Antworten gingen zwischen dem ${D.von.replace(/ 2026$/, "")} und ${D.bis} ein. ${D.raw} Antworten, davon ${D.n} ausgewertet.`;
+  el("d-note").textContent = `Die Stichprobe ist nicht repräsentativ: ${D.stichprobe.erstsemester} von ${D.stichprobe.n_sem} Befragten sind im 1. oder 2. Semester, ${D.stichprobe.wirtschaft} von ${D.stichprobe.n_fach} studieren Wirtschaft und Management. ` +
+    (D.dropped ? `${D.dropped} Antwort wurde doppelt abgeschickt (gleicher Inhalt, wenige Sekunden später) und nur einmal gezählt. ` : "") +
+    "Zustimmung heißt „stimme eher zu“ oder „stimme voll zu“. Fehlende Angaben zählen nicht mit.";
+  el("st-umfrage").textContent = `Abgeschlossen, ${D.n} Antworten ausgewertet`;
+
+  /* Recherche */
+  const R = RESEARCH, Q = Object.fromEntries(R.quellen.map((q) => [q.id, q]));
+  const cite = (id) => { const q = Q[id]; return q.url ? `<a href="${esc(q.url)}" target="_blank" rel="noopener noreferrer">${esc(q.kurz)}</a>` : esc(q.kurz); };
+  el("res").innerHTML = R.fakten.map((f) => `<li><b>${esc(f.zahl)}</b><span>${esc(f.aussage)}</span><cite>${cite(f.quelle)}${f.n ? `, ${esc(f.n)}` : ""}</cite></li>`).join("");
+  const E = R.experiment;
+  el("exp").innerHTML = `<h3>${esc(E.titel)}</h3><p>${esc(E.text)}</p><ul>${E.werte.map((w) => `<li><b>${esc(w.zahl)}</b><span>${esc(w.text)}</span></li>`).join("")}</ul><p class="fz">${esc(E.fazit)}</p><cite>${cite(E.quelle)}</cite>`;
+  const WIR = {
+    taeglich: [D.nutzung.taeglich_p, `n = ${D.nutzung.n}`],
+    chatgpt: [find(D.tools, "ChatGPT").p, `regelmäßig genutzt, n = ${D.n}`],
+    richtigkeit: [P("Unsicher, ob es stimmt").p, "unsicher, ob die Antworten stimmen"],
+    datenschutz: [P("Datenschutz").p, "nennen Datenschutz als Schwierigkeit"],
+    regeln: [regeln.agree, "stimmen (eher) zu, die Richtlinien zu kennen"],
+    zeit: [zeit.agree, "stimmen (eher) zu"],
+    prompts: [W("Sammlung guter Prompts").p, "wünschen sich eine Sammlung guter Prompts"],
+  };
+  el("vgl").innerHTML = `<thead><tr><th>Thema</th><th>Unsere Umfrage</th><th>Andere Studie</th><th>Quelle</th></tr></thead><tbody>` +
+    R.vergleich.map((v) => `<tr><td>${esc(v.thema)}</td><td class="num" data-l="Unsere Umfrage">${WIR[v.wir][0]} %<small>${esc(WIR[v.wir][1])}</small></td><td class="num" data-l="Andere Studie">${esc(v.andere)}<small>${esc(v.detail)}</small></td><td>${cite(v.quelle)}</td></tr>`).join("") + "</tbody>";
+  el("quellen").innerHTML = R.quellen.map((q) => `<li>${esc(q.lang)} ${q.url ? `<a href="${esc(q.url)}" target="_blank" rel="noopener noreferrer">${esc(q.url)}</a>` : ""}</li>`).join("");
+  el("m-recherche").textContent = `${R.quellen.length} Studien und Berichte aus Deutschland, Großbritannien und internationalen Befragungen, erschienen 2024 bis 2026. Die vollständigen Angaben stehen unten bei „Quellen“.`;
+
+  /* Tooltip für die Balkenteile, auch per Tastatur */
+  const tip = document.createElement("div"); tip.className = "tip"; tip.hidden = true; document.body.appendChild(tip);
+  const show = (t, x, y) => { const [a, b] = t.dataset.tip.split("|"); tip.innerHTML = ""; const v = document.createElement("b"); v.textContent = b; tip.append(v, document.createTextNode(a)); tip.hidden = false; tip.style.left = Math.min(x + 12, innerWidth - tip.offsetWidth - 8) + "px"; tip.style.top = (y - tip.offsetHeight - 12) + "px"; };
+  el("lik").addEventListener("pointermove", (e) => { const t = e.target.closest("[data-tip]"); if (t) show(t, e.clientX, e.clientY); else tip.hidden = true; });
+  el("lik").addEventListener("pointerleave", () => { tip.hidden = true; });
+  el("lik").addEventListener("focusin", (e) => { const t = e.target.closest("[data-tip]"); if (t) { const r = t.getBoundingClientRect(); show(t, r.left, r.top); } });
+  el("lik").addEventListener("focusout", () => { tip.hidden = true; });
+}
+
+/* Aufgaben-Kacheln */
+$("tasks").innerHTML = TASKS.map(t => `<a class="tile" href="${PB}#aufgabe/${t.k}"><svg viewBox="0 0 24 24" aria-hidden="true">${t.ic}</svg><b>${t.t}</b><span>${t.d}</span></a>`).join("");
+
+/* Check-Fragen */
+const list = $("checklist"), result = $("check-result");
+list.innerHTML = CHECKS.map((c, i) => `<li><label><input type="checkbox" data-i="${i}"><span>${c}</span></label></li>`).join("");
+function updateCheck() {
+  const n = list.querySelectorAll("input:checked").length;
+  result.className = "result" + (n === CHECKS.length ? " ok" : "");
+  result.textContent = n === CHECKS.length ? "Alle Punkte erfüllt. Du nutzt KI als Werkzeug und behältst die Kontrolle."
+    : n === 0 ? "Noch nichts abgehakt." : `${n} von ${CHECKS.length} erfüllt. Kläre die offenen Punkte, bevor du abgibst.`;
+}
+list.addEventListener("change", updateCheck);
+updateCheck();
+
+/* Feedback-Abschnitt: erscheint, sobald hier ein Link steht (z. B. Formular oder Umfrage) */
+const FEEDBACK_URL = "https://docs.google.com/forms/d/e/1FAIpQLSc085IHJrTnPtbBe8DsupxzPDXVH6APbvc6zNpDHY7Nm9y2wg/viewform";
+if (FEEDBACK_URL) { $("feedback-link").href = FEEDBACK_URL; $("feedback").hidden = false; $("test-hint").href = FEEDBACK_URL; $("test-hint-p").hidden = false; }
+
+/* Hell / Dunkel, gemeinsam mit dem Playbook */
+try { const th = localStorage.getItem("kk-theme"); if (th) document.documentElement.dataset.theme = th; } catch (e) {}
+$("theme").addEventListener("click", () => {
+  const root = document.documentElement, dark = root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+  root.dataset.theme = dark ? "light" : "dark";
+  try { localStorage.setItem("kk-theme", root.dataset.theme); } catch (e) {}
+});
+
+$("wipe").addEventListener("click", () => {
+  if (!confirm("Studienfach, ausgefüllte Lücken und dein Prompt-Set aus diesem Browser löschen?")) return;
+  try { ["kk-playbook-ruhig-v1", "kk-theme"].forEach(k => localStorage.removeItem(k)); } catch (e) {}
+  location.reload();
+});
+
+/* Alte Links der Form #playbook/… auf die Playbook-Seite umleiten */
+function toPlaybook() {
+  const m = location.hash.match(/^#playbook(?:\/(.*))?$/);
+  if (m) location.replace(PB + (m[1] ? "#" + m[1] : ""));
+}
+toPlaybook();
+window.addEventListener("hashchange", toPlaybook);
+</script>
+</body>
+</html>

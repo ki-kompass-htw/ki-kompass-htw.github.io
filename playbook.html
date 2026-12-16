@@ -1,0 +1,1309 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KI-Kompass Playbook</title>
+<meta name="description" content="KI-Kompass Playbook: Prompts für typische Studienaufgaben mit Ampel-Einschätzung. Mit KI studieren, ohne das Denken abzugeben.">
+<meta name="theme-color" content="#F7F6F2" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#121417" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%232F5D8A' stroke-width='2.2' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='m15.5 8.5-2 5-5 2 2-5z'/%3E%3C/svg%3E">
+<style>
+:root {
+  --bg: #F7F6F2; --surface: #FFFFFF; --ink: #1C2128; --muted: #5B6470; --line: #E3E1DA; --soft: #EFEDE7;
+  --accent: #2F5D8A; --accent-ink: #FFFFFF; --focus: #2F5D8A;
+  --g: #1F7A4D; --y: #8A5A00; --r: #B42318; --field: #80878F; --dot-ink: #FFFFFF; --star: #B87900;
+  --g-dot: #2E9E63; --y-dot: #E0A100; --r-dot: #D64535;
+  --mark: #FFF1B8; --mark-ink: #4A3B00;
+  --shadow: 0 1px 2px rgba(28, 33, 40, 0.05), 0 4px 16px rgba(28, 33, 40, 0.06);
+  --radius: 12px;
+  --side-w: 272px; --panel-w: 400px;
+  --font: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #121417; --surface: #1B1E23; --ink: #ECEEF1; --muted: #A3AAB4; --line: #2C3138; --soft: #23272D;
+    --accent: #7FB0E0; --accent-ink: #0E1520; --focus: #7FB0E0;
+    --g: #5FCF95; --y: #EBBD55; --r: #F2897D; --field: #6E7681; --dot-ink: #0E1520; --star: #E8B54A;
+    --g-dot: #4CC38A; --y-dot: #E8B54A; --r-dot: #F07A6E;
+    --mark: #3B3215; --mark-ink: #F5DD8A;
+    --shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #121417; --surface: #1B1E23; --ink: #ECEEF1; --muted: #A3AAB4; --line: #2C3138; --soft: #23272D;
+  --accent: #7FB0E0; --accent-ink: #0E1520; --focus: #7FB0E0;
+  --g: #5FCF95; --y: #EBBD55; --r: #F2897D; --field: #6E7681; --dot-ink: #0E1520; --star: #E8B54A;
+  --g-dot: #4CC38A; --y-dot: #E8B54A; --r-dot: #F07A6E;
+  --mark: #3B3215; --mark-ink: #F5DD8A;
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.55 var(--font); }
+h1, h2, h3, p { margin: 0; }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+a { color: var(--accent); }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 6px; }
+.skip { position: absolute; left: 12px; top: -60px; z-index: 60; padding: 8px 14px; border-radius: 8px; background: var(--ink); color: var(--bg); font-weight: 600; text-decoration: none; }
+.skip:focus { top: 10px; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.wrap { max-width: 880px; margin: 0 auto; padding: 0 20px; }
+svg { flex: none; }
+
+/* Grundgerüst: Seitenleiste links, Inhalt, Prompt-Set rechts (schiebt den Inhalt zur Seite) */
+.shell { transition: padding-right 0.25s ease; }
+.side { display: none; }
+@media (min-width: 1100px) {
+  .side { display: flex; flex-direction: column; position: fixed; top: 0; bottom: 0; left: 0; z-index: 25; width: var(--side-w); padding: 12px 12px 24px; overflow-y: auto; border-right: 1px solid var(--line); background: var(--bg); }
+  .shell { padding-left: var(--side-w); }
+  .top .brand, .top .links { display: none; }
+}
+@media (min-width: 760px) { body.set-open .shell { padding-right: var(--panel-w); } }
+
+/* Seitenleiste */
+.side-brand { display: flex; align-items: center; gap: 8px; padding: 8px 10px 10px; font-weight: 700; color: var(--ink); text-decoration: none; }
+.side-brand svg, .brand svg { width: 22px; height: 22px; fill: none; stroke: var(--accent); stroke-width: 2; stroke-linejoin: round; }
+.sl { margin: 18px 10px 6px; font-size: 13px; font-weight: 600; color: var(--muted); }
+.si { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 36px; padding: 6px 10px; border: 0; border-radius: 8px; background: none; color: var(--ink); font-size: 14px; line-height: 1.3; text-align: left; text-decoration: none; }
+.si svg { width: 18px; height: 18px; fill: none; stroke: var(--muted); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.si:hover { background: var(--soft); }
+.si[aria-current="page"] { background: var(--surface); box-shadow: inset 3px 0 0 var(--accent), 0 0 0 1px var(--line); font-weight: 600; }
+.si[aria-current="page"] svg { stroke: var(--accent); }
+.si .cnt { margin-left: auto; font-size: 12px; font-weight: 500; color: var(--muted); }
+.si .tg { margin-left: auto; width: 16px; height: 16px; transition: transform 0.15s; }
+.si[aria-expanded="true"] .tg { transform: rotate(180deg); }
+.si.sub { min-height: 32px; padding-left: 38px; font-size: 13.5px; }
+.side-foot { margin-top: auto; padding: 24px 10px 0; font-size: 12px; color: var(--muted); }
+
+/* Kopfzeile */
+.top { position: sticky; top: 0; z-index: 20; background: var(--bg); background: color-mix(in srgb, var(--bg) 92%, transparent); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
+.top .wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; min-height: 60px; padding-top: 10px; padding-bottom: 10px; }
+.brand { display: flex; align-items: center; gap: 8px; font-weight: 700; color: var(--ink); text-decoration: none; white-space: nowrap; }
+.links { display: flex; gap: 4px; order: 3; flex-basis: 100%; margin: 0 -8px; overflow-x: auto; scrollbar-width: none; }
+.links a { padding: 6px 8px; border-radius: 8px; color: var(--muted); text-decoration: none; font-size: 15px; white-space: nowrap; }
+.links a:hover { color: var(--ink); background: var(--soft); }
+.links a[aria-current="page"] { color: var(--ink); font-weight: 600; }
+.search { position: relative; flex: 1; min-width: 0; max-width: 520px; }
+.search input { width: 100%; height: 40px; padding: 0 12px 0 36px; border: 1px solid var(--field); border-radius: 10px; background: var(--surface); }
+.search svg { position: absolute; left: 12px; top: 12px; width: 16px; height: 16px; fill: none; stroke: var(--muted); stroke-width: 2; }
+.setbtn { margin-left: auto; }
+.setbtn svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.setbtn[aria-expanded="true"] { border-color: var(--ink); }
+.pill { display: inline-grid; place-items: center; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 999px; background: var(--soft); color: var(--muted); font-size: 12px; font-weight: 700; }
+.pill.on { background: var(--ink); color: var(--bg); }
+@media (min-width: 1100px) { .top .wrap { flex-wrap: nowrap; } }
+
+main { padding: 36px 0 120px; container-type: inline-size; }
+.intro { margin-bottom: 24px; }
+.intro h1 { font-size: clamp(28px, 4vw, 36px); line-height: 1.2; letter-spacing: -0.01em; }
+.intro p { margin-top: 8px; color: var(--muted); max-width: 60ch; }
+.back { display: inline-flex; align-items: center; gap: 6px; margin-bottom: 14px; padding: 4px 0; color: var(--muted); font-size: 15px; text-decoration: none; }
+.back:hover { color: var(--ink); }
+
+/* Übersicht */
+.how { display: flex; flex-wrap: wrap; gap: 8px 22px; margin: -8px 0 24px; padding: 0; list-style: none; counter-reset: h; font-size: 14px; color: var(--muted); }
+.how li { counter-increment: h; display: flex; align-items: center; gap: 8px; }
+.how li::before { content: counter(h); display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--ink); color: var(--bg); font-size: 12px; font-weight: 700; }
+.how b { color: var(--ink); font-weight: 600; }
+.tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.tile { display: flex; flex-direction: column; gap: 6px; min-height: 132px; padding: 18px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); box-shadow: var(--shadow); color: var(--ink); text-decoration: none; transition: border-color 0.15s, transform 0.15s; }
+.tile:hover { border-color: var(--accent); transform: translateY(-1px); }
+.tile svg { width: 26px; height: 26px; fill: none; stroke: var(--accent); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.tile b { font-size: 17px; margin-top: 4px; }
+.tile span { font-size: 14px; color: var(--muted); }
+.tile.fach { border-style: dashed; }
+.below { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 24px; }
+.panel { padding: 16px 18px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+.panel label { display: block; font-weight: 600; font-size: 15px; }
+.panel small { display: block; color: var(--muted); font-size: 13px; margin-top: 2px; }
+.panel input, .panel select { width: 100%; margin-top: 10px; height: 40px; padding: 0 10px; border: 1px solid var(--field); border-radius: 8px; background: var(--surface); }
+.panel .lab2 { margin-top: 16px; }
+.nope { display: flex; flex-direction: column; justify-content: center; gap: 2px; border-top: 4px solid var(--r-dot); color: var(--ink); text-decoration: none; }
+.nope:hover { border-color: var(--r-dot); box-shadow: var(--shadow); }
+.nope b { color: var(--r); }
+.nope span { font-size: 14px; color: var(--muted); }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 20px; font-size: 14px; color: var(--muted); }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+
+.dot { display: inline-grid; place-items: center; flex: none; width: 16px; height: 16px; border-radius: 50%; color: var(--dot-ink); font: normal 700 10px/1 var(--font); }
+.dot::after { content: "✓"; content: "✓" / ""; }
+.dot.g { background: var(--g-dot); } .dot.r { background: var(--r-dot); }
+.dot.y { background: var(--y-dot); color: #3A2800; box-shadow: inset 0 0 0 1px #8A5A00; }
+.dot.y::after { content: "!"; content: "!" / ""; } .dot.r::after { content: "✕"; content: "✕" / ""; }
+
+/* Filter und Gruppen */
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 24px; }
+.chip { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border: 1px solid var(--field); border-radius: 999px; background: var(--surface); font-size: 14px; color: var(--ink); }
+.chip .cc { font-size: 12px; color: var(--muted); }
+.chip[aria-pressed="true"] { border-color: var(--ink); background: var(--ink); color: var(--bg); }
+.chip[aria-pressed="true"] .cc { color: inherit; opacity: 0.75; }
+.hint { margin: -10px 0 22px; font-size: 14px; color: var(--muted); }
+.grp + .grp { margin-top: 32px; }
+.grp-h { display: flex; align-items: baseline; gap: 8px; margin-bottom: 10px; font-size: 13px; font-weight: 600; color: var(--muted); }
+.grp-h span { font-weight: 500; }
+
+/* Karten */
+.cards { display: grid; gap: 10px; }
+.card { border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+.card.open { box-shadow: var(--shadow); }
+.card-top { display: flex; align-items: flex-start; }
+.ch-h { flex: 1; min-width: 0; margin: 0; font: inherit; }
+.ch { display: grid; grid-template-columns: auto 1fr auto; align-items: start; gap: 4px 12px; width: 100%; padding: 14px 8px 14px 16px; border: 0; background: none; text-align: left; border-radius: var(--radius); }
+.ch .dot { margin-top: 4px; }
+.ct { font-weight: 600; }
+.cn { grid-column: 2; font-size: 14px; color: var(--muted); }
+.card.open .cn { display: none; }
+.card:not(.open) .cn { display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; }
+.chev { grid-row: 1 / span 2; grid-column: 3; align-self: center; width: 18px; height: 18px; fill: none; stroke: var(--muted); stroke-width: 2; transition: transform 0.15s; }
+.card.open .chev { transform: rotate(180deg); }
+.fav { flex: none; display: grid; place-items: center; width: 40px; height: 40px; margin: 6px 6px 0 0; border: 0; border-radius: 8px; background: none; color: var(--muted); }
+.fav:hover { background: var(--soft); color: var(--ink); }
+.fav svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linejoin: round; }
+.fav[aria-pressed="true"] { color: var(--star); }
+.fav[aria-pressed="true"] svg { fill: currentColor; }
+.in-set { display: inline-block; margin-left: 8px; padding: 1px 8px; border-radius: 999px; background: var(--soft); font-size: 12px; font-weight: 600; color: var(--accent); vertical-align: 2px; }
+.cb { padding: 0 16px 16px 44px; }
+.lab { font-size: 13px; font-weight: 600; color: var(--muted); margin: 4px 0 6px; }
+.prompt { padding: 12px 14px; border-radius: 8px; background: var(--soft); font-size: 15px; white-space: pre-wrap; }
+mark { background: var(--mark); color: var(--mark-ink); padding: 0 2px; border-radius: 3px; }
+.filled { font-weight: 600; color: var(--accent); }
+.why { margin-top: 12px; font-size: 14px; color: var(--muted); }
+.why b { color: var(--ink); font-weight: 600; }
+.open-in { margin-top: 10px; font-size: 14px; color: var(--muted); }
+.acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 40px; padding: 0 14px; border: 1px solid var(--field); border-radius: 8px; background: var(--surface); font-size: 14px; font-weight: 500; color: var(--ink); text-decoration: none; white-space: nowrap; }
+.btn:hover { background: var(--soft); }
+.btn:disabled { opacity: 0.45; cursor: default; background: var(--surface); }
+.btn.primary { border-color: var(--accent); background: var(--accent); color: var(--accent-ink); }
+.btn.primary:hover { filter: brightness(1.08); }
+.btn.quiet { border-color: transparent; background: none; color: var(--muted); }
+.btn.quiet:hover { color: var(--ink); background: var(--soft); }
+.more { margin-top: 10px; width: 100%; }
+.empty { padding: 28px; text-align: center; color: var(--muted); border: 1px dashed var(--field); border-radius: var(--radius); }
+
+/* Felder */
+.field label { display: block; font-size: 14px; font-weight: 600; margin-bottom: 4px; }
+.field input { width: 100%; height: 40px; padding: 0 12px; border: 1px solid var(--field); border-radius: 8px; background: var(--surface); }
+.fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 12px; }
+.fields.mini { margin-bottom: 6px; }
+.fields.mini .field input { height: 36px; }
+.small { font-size: 13px; color: var(--muted); }
+
+/* Info-Seiten: Ampel-Kästen nur mit Farbrand */
+.legend3 { display: grid; gap: 12px; }
+.lg { padding: 16px 18px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+.lg.g { border-top: 4px solid var(--g-dot); } .lg.y { border-top: 4px solid var(--y-dot); } .lg.r { border-top: 4px solid var(--r-dot); }
+.lg h2 { display: flex; align-items: center; gap: 8px; font-size: 17px; margin-bottom: 4px; }
+.lg p { color: var(--muted); }
+.term { display: block; margin-top: 6px; font-size: 13px; }
+.rule-h { font-size: 19px; margin: 32px 0 10px; }
+.rule { margin: 0; padding-left: 20px; display: grid; gap: 10px; color: var(--muted); }
+.rule b { color: var(--ink); }
+.checklist { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.checklist label { display: flex; gap: 12px; align-items: flex-start; padding: 14px 16px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); cursor: pointer; }
+.checklist input { flex: none; width: 18px; height: 18px; margin-top: 3px; accent-color: var(--accent); }
+.result { margin-top: 16px; padding: 14px 16px; border: 1px solid var(--line); border-left: 4px solid var(--field); border-radius: var(--radius); background: var(--surface); font-weight: 600; }
+.result.ok { border-left-color: var(--g-dot); }
+.evidence { display: grid; gap: 10px; }
+.evidence div { display: flex; gap: 16px; align-items: baseline; padding: 14px 16px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+.evidence b { font-size: 22px; white-space: nowrap; }
+.note { margin-top: 14px; font-size: 14px; color: var(--muted); }
+
+/* Prompt-Set: Seitenpanel, auf dem Handy Vollbild */
+.setpanel { position: fixed; top: 0; right: 0; bottom: 0; z-index: 30; display: flex; flex-direction: column; width: var(--panel-w); max-width: 100%; border-left: 1px solid var(--line); background: var(--surface); box-shadow: -8px 0 24px rgba(0, 0, 0, 0.06); transform: translateX(100%); visibility: hidden; transition: transform 0.25s ease, visibility 0s linear 0.25s; }
+body.set-open .setpanel { transform: none; visibility: visible; transition: transform 0.25s ease; }
+.ph-head { display: flex; align-items: center; gap: 10px; padding: 14px 12px 14px 20px; border-bottom: 1px solid var(--line); }
+.ph-head h2 { flex: 1; font-size: 18px; }
+.ph-head h2:focus { outline: none; }
+.x { display: grid; place-items: center; width: 40px; height: 40px; border: 0; border-radius: 8px; background: none; color: var(--muted); font-size: 24px; line-height: 1; }
+.x:hover { background: var(--soft); color: var(--ink); }
+.ph-body { flex: 1; overflow-y: auto; padding: 18px 20px; display: grid; gap: 22px; align-content: start; }
+.ph-foot { display: grid; gap: 10px; padding: 14px 20px 16px; border-top: 1px solid var(--line); }
+.ph-foot[hidden] { display: none; }
+.ph-foot .row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.ph-foot .primary { flex: 1; }
+.sec { font-size: 13px; font-weight: 600; color: var(--muted); margin-bottom: 8px; }
+.order { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.order li { display: flex; align-items: center; gap: 8px; padding: 6px 6px 6px 10px; border: 1px solid var(--line); border-radius: 8px; }
+.order .n { width: 18px; color: var(--muted); font-size: 13px; }
+.order .t { flex: 1; min-width: 0; font-size: 14px; }
+.ib { width: 32px; height: 32px; border: 0; border-radius: 6px; background: none; color: var(--muted); }
+.ib:hover { background: var(--soft); color: var(--ink); }
+.ib:disabled { opacity: 0.3; cursor: default; background: none; }
+.status { padding: 12px 14px; border: 1px solid var(--line); border-left: 4px solid var(--g-dot); border-radius: 8px; font-size: 14px; }
+.status.y { border-left-color: var(--y-dot); }
+.status b { display: block; }
+.optin { display: flex; gap: 10px; align-items: flex-start; font-size: 14px; }
+.optin input { margin-top: 4px; accent-color: var(--accent); }
+.preview { max-height: 220px; overflow: auto; padding: 12px 14px; border-radius: 8px; background: var(--soft); font-size: 14px; white-space: pre-wrap; }
+.ph-empty { padding: 8px 0; color: var(--muted); }
+.ph-empty b { display: block; margin-bottom: 4px; color: var(--ink); }
+
+footer { border-top: 1px solid var(--line); padding: 24px 0 48px; font-size: 14px; color: var(--muted); }
+footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; align-items: center; }
+
+.toast { position: fixed; left: 50%; bottom: 24px; z-index: 50; max-width: calc(100vw - 32px); padding: 10px 16px; border-radius: 10px; background: var(--ink); color: var(--bg); font-size: 14px; transform: translateX(-50%); opacity: 0; pointer-events: none; transition: opacity 0.2s; }
+.toast.on { opacity: 1; }
+
+/* Eingebettet in die Startseite: kein zweites Logo, das Farbschema setzt die Startseite */
+.embedded .brand, .embedded .side-brand, .embedded #theme, .embedded #wipe { display: none; }
+
+/* Inhalt passt sich seiner eigenen Breite an (auch wenn das Prompt-Set daneben offen ist) */
+@container (max-width: 640px) {
+  .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .tile { min-height: 0; padding: 14px; }
+  .tile span { display: none; }
+  .tile b { font-size: 15px; hyphens: auto; }
+  .below { grid-template-columns: 1fr; }
+  .cb { padding-left: 16px; }
+}
+@container (max-width: 300px) { .tiles { grid-template-columns: 1fr; } }
+@media (max-width: 759px) {
+  .setpanel { width: 100%; border-left: 0; }
+  body.set-open { overflow: hidden; }
+  .setbtn .lbl { display: none; }
+  .setbtn { padding: 0 10px; }
+  main { padding-top: 28px; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<a class="skip" href="#view" data-skip>Zum Inhalt springen</a>
+
+<nav class="side" id="side" aria-label="Playbook"></nav>
+
+<div class="shell" id="shell">
+  <header class="top">
+    <div class="wrap">
+      <a class="brand" href="index.html" title="Zur Startseite"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/></svg>KI-Kompass</a>
+      <label class="search"><span class="sr-only">Alle Prompts durchsuchen</span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg><input id="q" type="search" placeholder="Prompts suchen" autocomplete="off"></label>
+      <button type="button" class="btn setbtn" id="setbtn" aria-controls="setpanel" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5z"/><path d="m3 13 9 5 9-5"/></svg><span class="lbl">Prompt-Set</span><span class="pill" id="set-count">0</span></button>
+      <nav class="links" aria-label="Hauptnavigation">
+        <a href="index.html">Startseite</a>
+        <a href="#" data-nav="start">Playbook</a>
+        <a href="#gemerkt" data-nav="gemerkt">Gemerkt</a>
+        <a href="#ampel" data-nav="ampel">Die Ampel</a>
+        <a href="#check" data-nav="check">Check vor der Abgabe</a>
+        <a href="#daten" data-nav="daten">Unsere Daten</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap" id="view" tabindex="-1"><noscript><p class="empty">Das Playbook braucht JavaScript. Bitte aktiviere es in deinem Browser.</p></noscript></main>
+
+  <footer>
+    <div class="wrap">
+      <p>Ersetzt keine Vorgaben deiner Hochschule. Maßgeblich sind Prüfungsordnung und Lehrperson. Ein Projekt von Team KI-Kompass.<br>Keine Cookies, kein Tracking. Deine Eingaben bleiben nur in diesem Browser gespeichert.<br><a href="https://docs.google.com/forms/d/e/1FAIpQLSc085IHJrTnPtbBe8DsupxzPDXVH6APbvc6zNpDHY7Nm9y2wg/viewform" target="_blank" rel="noopener noreferrer">Hilf uns beim Test: 10 Minuten, anonym</a></p>
+      <span><button type="button" class="btn" id="wipe">Meine Eingaben löschen</button> <button type="button" class="btn" id="theme">Hell / Dunkel</button></span>
+    </div>
+  </footer>
+</div>
+
+<aside class="setpanel" id="setpanel" aria-labelledby="set-title">
+  <div class="ph-head"><h2 id="set-title" tabindex="-1">Mein Prompt-Set</h2><button type="button" class="x" id="close-set" aria-label="Prompt-Set schließen">×</button></div>
+  <div class="ph-body" id="setbody"></div>
+  <div class="ph-foot" id="setfoot">
+    <div class="row"><button type="button" class="btn primary" id="copy-all">Alles kopieren</button><button type="button" class="btn" id="share-set">Link fürs Team</button></div>
+    <p class="open-in">Direkt öffnen: <a href="https://claude.ai/new" id="o-claude" target="_blank" rel="noopener noreferrer">Claude</a> · <a href="https://chatgpt.com/" id="o-chatgpt" target="_blank" rel="noopener noreferrer">ChatGPT</a> · <a href="https://gemini.google.com/app" id="o-gemini" target="_blank" rel="noopener noreferrer">Gemini</a></p>
+    <div class="row"><p class="small" style="flex: 1">Keine personenbezogenen oder vertraulichen Daten eingeben.</p><button type="button" class="btn quiet" id="clear-set">Leeren</button></div>
+  </div>
+</aside>
+
+<p class="sr-only" id="live" aria-live="polite"></p>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  /* In der Startseite eingebettet? Dann kein zweites Logo */
+  var EMBED = false;
+  try { EMBED = window.self !== window.top; } catch (e) { EMBED = true; }
+  if (EMBED) document.documentElement.classList.add("embedded");
+
+  /* Inhalte: unverändert aus der Playbook-Version vom 25.10.2026 übernommen */
+  var P = function (t, l, p, note) { return { t: t, l: l, p: p, note: note || "" }; };
+  var R = function (t, alt, note) { return { t: t, l: "r", alt: alt, note: note || "" }; };
+
+  var AREAS = [
+    { name: "Alle Fächer", color: "#6B7280", cats: [
+      { name: "Recherche", items: [
+        P("Einstieg ins Thema", "y", "Ich schreibe eine Arbeit zu [Thema] im Fach [Fach]. Nenne die wichtigsten Teilbereiche und 10 Suchbegriffe (deutsch und englisch) für Bibliothekskataloge und Google Scholar. Nenne keine konkreten Quellen.", "Der Zusatz „keine Quellen“ verhindert erfundene Literatur. Echte Quellen suchst du selbst in Fachdatenbanken."),
+        P("Forschungsfrage schärfen", "g", "Meine Forschungsfrage im Fach [Fach]: [Frage]. Stelle mir 5 Rückfragen, mit denen ich sie präziser und bearbeitbar machen kann. Schlage keine neue Formulierung vor.", "Die Frage bleibt deine. Du entwickelst sie durch deine Antworten weiter."),
+        P("Quellen einordnen", "y", "Hier sind Titel und Abstract von drei Texten: [Abstracts]. Vergleiche die Positionen und zeige Widersprüche. Kennzeichne, was aus den Abstracts stammt und was deine Annahme ist.", "Basiert nur auf Abstracts. Wichtige Texte liest du selbst."),
+        P("Quellen bewerten", "y", "Ich möchte [Quelle oder Autor:in] in einer Arbeit im Fach [Fach] verwenden. Nenne Kriterien, mit denen ich Qualität und Aktualität prüfen kann. Beurteile die Quelle nicht selbst.", "Du prüfst mit den Kriterien selbst. Die KI kennt nicht jede Quelle."),
+        P("Thema eingrenzen", "g", "Mein Thema [Thema] ist zu breit für [Seiten] Seiten im Fach [Fach]. Stelle mir Fragen, mit denen ich es eingrenzen kann. Schlage keinen neuen Titel vor.", "Die Eingrenzung entscheidest du, die Fragen helfen dir dabei."),
+        P("Suchstring bauen", "y", "Baue mir einen Suchstring mit Operatoren (AND, OR, NOT, Anführungszeichen) für [Datenbank] zum Thema [Thema]. Erkläre jeden Teil kurz.", "Teste den Suchstring selbst und passe ihn an, wenn die Trefferzahl nicht passt."),
+        P("Zitierstil prüfen", "y", "Hier ist mein Literaturverzeichnis: [Verzeichnis]. Prüfe nur, ob es einheitlich nach [Zitierstil] aufgebaut ist. Beurteile nicht, ob die Quellen existieren.", "Ob eine Quelle echt ist, prüfst du selbst im Katalog."),
+        P("Forschungslücke finden", "y", "Hier ist eine Übersicht dessen, was ich zu [Thema] gelesen habe: [Stichpunkte]. Stelle Fragen, die zeigen, welche Aspekte noch offen sein könnten. Behaupte keine Forschungslücke.", "Eine Lücke musst du selbst durch Recherche belegen."),
+        P("Suchbegriffe erweitern", "g", "Ich suche zu [Thema] und habe diese Begriffe: [Begriffe]. Nenne Synonyme, Ober- und Unterbegriffe und englische Entsprechungen, die ich zusätzlich ausprobieren kann. Nenne keine Quellen.", "Probiere die Begriffe in Katalog und Datenbank aus."),
+        P("Fachbegriffe im Kontext verstehen", "g", "Ich lese zu [Thema] und stoße auf den Begriff [Begriff]. Erkläre ihn in zwei Sätzen und nenne, in welchen Teilgebieten von [Fach] er vorkommt.", "Für Arbeiten zitierst du eine Definition aus einem Fachbuch."),
+        P("Literaturlage einschätzen", "y", "Zu [Thema] im Fach [Fach]: Welche Arten von Quellen (zum Beispiel Lehrbücher, Übersichtsartikel, Studien, Berichte) sollte ich suchen und in welcher Reihenfolge? Nenne keine konkreten Titel.", "Die konkreten Quellen findest du selbst."),
+        P("Gegenposition finden", "y", "Meine These zu [Thema] lautet [These]. Welche Argumente und Schulen würden ihr widersprechen? Nenne keine Autor:innen und Titel, nur die Positionen.", "Zu jeder Position suchst du echte Literatur."),
+        P("Forschungsfrage in Teilfragen zerlegen", "g", "Meine Forschungsfrage: [Frage]. Stelle mir Fragen, mit denen ich sie in 3 bis 5 Teilfragen zerlege. Nenne die Teilfragen nicht selbst.", "Die Teilfragen werden dein Kapitelgerüst."),
+        P("Suchprotokoll führen", "g", "Ich habe in [Datenbank] mit [Suchstring] gesucht und [Anzahl] Treffer erhalten. Frage mich, was ich im Protokoll festhalten sollte, damit meine Suche nachvollziehbar ist.", "Dokumentiere Datum, Datenbank, Suchstring und Trefferzahl."),
+        P("Relevanz einschätzen", "y", "Mein Thema ist [Thema]. Hier ist der Titel einer Quelle: [Titel]. Stelle Fragen, die mir helfen zu entscheiden, ob sie für meine Fragestellung relevant ist. Beurteile sie nicht selbst.", "Lies mindestens Abstract und Gliederung selbst."),
+        P("Begriffsdefinitionen vergleichen", "y", "Für den Begriff [Begriff] habe ich diese Definitionen gefunden: [Definitionen]. Zeige, worin sie sich unterscheiden, und frage mich, welche zu meiner Arbeit passt.", "Zitiere die Definitionen aus den Originalquellen.")
+      ]},
+      { name: "Zusammenfassen", items: [
+        P("Fachtext zusammenfassen und prüfen", "y", "Fasse den folgenden Text in 5 Kernaussagen zusammen und nenne zu jeder Aussage die Textstelle, auf der sie beruht: [Text]. Stelle mir danach 3 Fragen, ob ich den Text verstanden habe.", "Nach dem eigenen Lesen nutzen, nicht statt dessen. Zusammenfassungen verzerren Gewichtungen."),
+        P("Vorlesungsnotizen ordnen", "g", "Hier sind meine Notizen aus der Vorlesung zu [Thema]: [Notizen]. Ordne sie in eine Gliederung. Ergänze nichts Neues, sondern markiere nur Lücken und Unklarheiten, die ich nachprüfen sollte.", "Deine Notizen bleiben die Basis. Bei fremden Folien das Urheberrecht beachten."),
+        P("Studien und Paper", "y", "Erkläre Aufbau und Aussage dieser Studie: [Abstract oder Text]. Nenne Fragestellung, Methode, Ergebnis und Schwäche. Kennzeichne, was nicht direkt im Text steht.", "Zahlen und Aussagen immer im Original prüfen."),
+        P("Mehrere Texte vergleichen", "y", "Ich habe [Text A] und [Text B] gelesen. Erstelle eine Tabelle mit Fragestellung, Methode, Ergebnis und Kritik. Markiere Felder, bei denen du unsicher bist.", "Die Tabelle ersetzt nicht dein eigenes Urteil über beide Texte."),
+        P("Englischen Text verstehen", "y", "Erkläre mir schwierige Passagen in diesem englischen Text: [Text]. Übersetze nicht alles, sondern erkläre Fachbegriffe und verschachtelte Sätze.", "Lies den Text zuerst selbst und frage nur bei den Stellen nach, die du nicht verstehst."),
+        P("Karteikarten aus Notizen", "g", "Erstelle aus meinen Notizen [Notizen] 15 Karteikarten mit Frage und Antwort. Nutze nur Inhalte aus den Notizen und markiere Karten, bei denen die Notizen unklar sind.", "Prüfe die Karten gegen dein Skript, bevor du sie lernst."),
+        P("Glossar erstellen", "y", "Erstelle ein Glossar mit allen Fachbegriffen aus [Text]: je Begriff eine Erklärung in einfachen Worten. Markiere Begriffe, bei denen du dir unsicher bist.", "Für Arbeiten zitierst du Definitionen aus Fachbüchern, nicht aus dem Glossar."),
+        P("Kernthese finden", "g", "Ich glaube, die Kernthese des Textes [Text oder Titel] lautet: [meine Vermutung]. Stelle mir Fragen, die zeigen, ob ich sie richtig getroffen habe. Verrate die Lösung nicht.", "Du liest den Text selbst und überprüfst dein Verständnis."),
+        P("Eigene Zusammenfassung prüfen", "g", "Ich habe den Text [Titel] gelesen und so zusammengefasst: [meine Zusammenfassung]. Stelle Fragen zu Punkten, die ich vergessen oder verzerrt haben könnte. Verrate noch nicht die Lösung.", "Danach liest du die Stellen im Original nach."),
+        P("Abbildung oder Tabelle verstehen", "y", "Hier ist die Beschreibung einer Abbildung oder Tabelle aus meinem Text: [Beschreibung]. Stelle Fragen, die mir helfen, Achsen, Einheiten und Aussage richtig zu lesen.", "Die Abbildung selbst prüfst du im Original."),
+        P("Argumentationsstruktur sichtbar machen", "y", "Hier ist ein Text mit einer Argumentation: [Text]. Zeige These, Argumente, Belege und Gegenargumente in einer Gliederung. Kennzeichne, wo der Text selbst unklar ist.", "Prüfe die Gliederung gegen den Text."),
+        P("Kapitel in Fragen verwandeln", "g", "Hier ist ein Kapitel: [Text]. Formuliere 8 Fragen, die man nach dem Lesen beantworten können sollte. Gib keine Antworten.", "Beantworte die Fragen schriftlich und vergleiche mit dem Text."),
+        P("Zusammenfassung kürzen", "g", "Hier ist meine Zusammenfassung von [Text]: [Zusammenfassung]. Zeige, welche Sätze für die Kernaussage nicht nötig sind. Streiche nichts selbst.", "Du entscheidest, was wegfällt."),
+        P("Vorlesung nachbereiten", "g", "Hier sind meine Notizen von heute: [Notizen]. Stelle mir 5 Fragen, die ich zu Hause beantworten sollte, und nenne Stellen, an denen meine Notizen widersprüchlich sind.", "Beantworte die Fragen mit dem Skript."),
+        P("Text in eigenen Worten wiedergeben", "g", "Ich gebe dir gleich in eigenen Worten wieder, was in [Text] steht. Stelle danach Rückfragen zu Details, die ich ausgelassen oder verändert habe. Gib noch keine eigene Zusammenfassung.", "Lies unklare Stellen danach im Original."),
+        P("Kernbegriffe gewichten", "y", "Hier sind Begriffe aus [Text]: [Begriffe]. Frage mich, welche zentral und welche Nebenbegriffe sind, und begründe nach meiner Antwort, was der Text nahelegt.", "Die Gewichtung prüfst du im Text.")
+      ]},
+      { name: "Schreiben", items: [
+        P("Gliederung prüfen", "g", "Thema: [Thema], Umfang: [Seiten]. Mein Entwurf: [Gliederung]. Prüfe den roten Faden und nenne Lücken und Doppelungen. Erstelle keine neue Gliederung.", "Du behältst die Struktur in der Hand."),
+        P("Feedback auf eigenen Text", "g", "Ich habe diesen Abschnitt selbst geschrieben: [Text]. Gib Feedback zu Struktur, Argumentation und Verständlichkeit. Schreibe nichts um, sondern stelle Fragen und zeige Stellen, an denen ein Lesender aussteigen würde.", "Nenne Ziel und Textsorte, sonst wird das Feedback allgemein."),
+        P("Argumentation testen", "g", "Meine These im Fach [Fach]: [These]. Nenne die drei stärksten Gegenargumente und sage, welche Belege ich bräuchte, um sie zu entkräften.", "Die Belege suchst du selbst."),
+        P("Schreibblockade lösen", "g", "Ich komme bei [Abschnitt] nicht weiter. Stelle mir Fragen, die ich in Stichpunkten beantworte, damit ich danach selbst schreiben kann.", "Die Antworten sind dein Rohmaterial, der Text entsteht bei dir."),
+        P("Sprache und Stil", "y", "Markiere in diesem Text Grammatik- und Stilfehler und erkläre jeden kurz: [Text]. Korrigiere nichts selbst.", "Du verbesserst eigenständig. Prüfe, ob erlaubt ist, Sprachtools zu nutzen."),
+        P("Einleitung prüfen", "g", "Hier ist meine Einleitung: [Text]. Prüfe, ob Relevanz, Fragestellung, Vorgehen und Aufbau erkennbar sind. Nenne fehlende Elemente als Fragen. Schreibe nichts um.", "Die Einleitung schreibst du am Ende noch einmal neu."),
+        P("Übergänge prüfen", "g", "Hier sind meine Absätze: [Text]. Zeige Stellen, an denen der Übergang zwischen zwei Absätzen fehlt oder der Gedankensprung zu groß ist. Formuliere die Übergänge nicht für mich.", "Du formulierst die Übergänge selbst."),
+        P("Strenge Gutachter:in", "g", "Lies meinen Text als strenge Gutachter:in im Fach [Fach]: [Text]. Nenne die fünf Kritikpunkte, die zu Punktabzug führen könnten. Schreibe nichts um.", "Gut vor der Abgabe, nicht als Ersatz für Rückmeldung der Betreuung."),
+        P("Fazit prüfen", "g", "Hier sind meine Fragestellung und mein Fazit: [Text]. Prüfe, ob das Fazit die Fragestellung wirklich beantwortet und ob neue Behauptungen auftauchen, die vorher nicht belegt wurden.", "Das Fazit überarbeitest du selbst."),
+        P("Abstract prüfen", "y", "Hier ist mein Abstract: [Abstract] und meine Arbeit besteht aus [Kapitelüberblick]. Prüfe, ob das Abstract Fragestellung, Methode und Ergebnis enthält und nichts behauptet, was in der Arbeit nicht vorkommt.", "Das Abstract schreibst du erst, wenn die Arbeit fertig ist."),
+        P("Eigene Argumentation visualisieren", "g", "Hier ist mein Argumentationsgang als Stichpunkte: [Stichpunkte]. Stelle Fragen, die zeigen, welche Verbindung zwischen zwei Punkten fehlt. Schreibe keinen Text.", "Die Verbindungen formulierst du selbst."),
+        P("Zitate einbauen", "g", "Ich will das Zitat [Zitat] in meine Argumentation einbauen: [Absatz]. Stelle Fragen, ob das Zitat meine Aussage belegt oder nur wiederholt. Formuliere nichts um.", "Zitate gibst du genau und mit Seitenzahl an."),
+        P("Absatz auf eine Aussage prüfen", "g", "Hier ist ein Absatz: [Absatz]. Welche einzelne Aussage trägt er? Nenne sie in einem Satz und zeige Sätze, die dazu nicht passen.", "Du entscheidest, ob du kürzt oder teilst."),
+        P("Fremdwörter und Floskeln finden", "y", "Markiere in meinem Text [Text] Floskeln, Füllwörter und unnötige Fremdwörter. Nenne nur die Fundstellen, ohne Ersatzvorschläge.", "Du ersetzt die Stellen selbst."),
+        P("Leser:innen-Test", "g", "Du bist [Zielgruppe] ohne Vorwissen. Lies meinen Text [Text] und markiere alle Stellen, an denen du etwas nicht verstehst. Erkläre nicht, sondern frage nach.", "Die Fragen zeigen, wo dein Text erklärt werden muss."),
+        P("Satzbau vereinfachen", "y", "Zeige in meinem Absatz [Absatz] Sätze, die länger als 30 Wörter sind oder mehrere Gedanken enthalten. Nenne nur die Stellen, ohne sie umzuschreiben.", "Kürze die Sätze selbst."),
+        P("Passiv und Nominalstil finden", "y", "Markiere in [Text] Passivkonstruktionen und Substantivketten, die schwer zu lesen sind. Schreibe nichts um.", "Wissenschaftlicher Stil darf klar sein."),
+        P("Thesensatz prüfen", "g", "Hier ist mein Thesensatz am Anfang des Kapitels: [Satz]. Frage mich, ob er im Kapitel eingelöst wird, und zeige Abschnitte, die nicht dazu passen.", "Die Anpassung machst du selbst."),
+        P("Beispiele passend wählen", "g", "Ich will [Aussage] mit einem Beispiel zeigen. Stelle Fragen, was ein gutes Beispiel für mein Publikum [Zielgruppe] ausmacht. Nenne keine Beispiele.", "Das Beispiel suchst du selbst."),
+        P("Gliederung gegen Seitenzahl prüfen", "g", "Ich habe [Seiten] Seiten und diese Gliederung: [Gliederung]. Frage mich, welche Kapitel zu lang oder zu kurz für ihre Bedeutung sind.", "Gewichtung entscheidest du.")
+      ]},
+      { name: "Klausurvorbereitung", items: [
+        P("Abfragen", "g", "Hier ist mein Lernmaterial zu [Thema]: [Material]. Stelle mir nacheinander 10 Fragen in steigender Schwierigkeit. Warte nach jeder Frage auf meine Antwort, bewerte sie und erkläre kurz, was fehlt.", "Die KI kann falsch bewerten. Gleiche Unklares mit Skript oder Buch ab."),
+        P("Konzept in eigenen Worten erklären", "g", "Ich erkläre dir jetzt [Konzept] in meinen eigenen Worten. Tu so, als wärst du ein Erstsemester, und stelle Rückfragen, wo meine Erklärung unklar oder falsch ist. Korrigiere mich erst, wenn ich fertig bin.", "Die KI bestätigt manchmal Falsches freundlich. Prüfe Kernbegriffe nach."),
+        P("Rechenaufgaben üben", "g", "Gib mir eine Übungsaufgabe zu [Thema]. Löse sie nicht. Gib erst Hinweise, wenn ich nicht weiterkomme, und prüfe danach meinen Rechenweg.", "Rechenergebnisse der KI immer gegenprüfen."),
+        P("Fehleranalyse", "g", "Hier sind meine Antworten zu [Thema]: [Antworten]. Zeige, welche Denkfehler oder Verwechslungen sich wiederholen.", "Zeigt Muster, die dir selbst nicht auffallen."),
+        P("Lernplan", "y", "Die Klausur ist am [Datum], ich habe [Stunden] pro Woche. Stoff: [Themen]. Erstelle einen Wochenplan mit Wiederholungsblöcken und zwei Puffertagen.", "Passe den Plan an deinen Alltag an."),
+        P("Klausuraufgabe im Prüfungsstil", "g", "Stelle mir eine Klausuraufgabe im Stil von [Klausurart] zu [Thema], die in [Minuten] Minuten lösbar ist. Bewerte meine Lösung erst, wenn ich sie abgebe, und nenne Punkte wie in einem Bewertungsschema.", "Das Bewertungsschema der KI ist nicht das deiner Lehrperson."),
+        P("Multiple Choice üben", "g", "Erstelle 10 Multiple-Choice-Fragen mit je 4 Antworten zu [Material]. Zeige die Lösung erst, nachdem ich geantwortet habe, und erkläre jede falsche Antwort kurz.", "Fragen können fehlerhaft sein. Gleiche Unklares mit dem Skript ab."),
+        P("Schwächen gezielt üben", "g", "Ich bewerte mich bei diesen Themen von 1 (unsicher) bis 5 (sicher): [Themen mit Zahl]. Stelle mir gezielt Fragen zu meinen drei schwächsten Themen.", "Ehrliche Selbsteinschätzung ist wichtiger als ein gutes Gefühl."),
+        P("Zusammenhänge abfragen", "g", "Frage mich, wie [Konzept A] und [Konzept B] zusammenhängen. Lass mich zuerst antworten, hake nach und gib danach eine kurze Rückmeldung.", "Zusammenhänge sind in Klausuren oft wichtiger als Einzelwissen."),
+        P("Wiederholungsplan", "y", "Ich habe [Thema] am [Datum] gelernt. Schlage einen Wiederholungsplan mit festen Abständen vor und sage, was ich bei jeder Wiederholung tun soll.", "Passe die Abstände an die Zeit bis zur Klausur an."),
+        P("Lückentest aus Notizen", "g", "Erstelle aus meinen Notizen [Notizen] einen Lückentext mit 15 Lücken zu den wichtigsten Begriffen. Gib die Lösung getrennt am Ende.", "Löse erst, dann vergleiche."),
+        P("Begriffe zuordnen", "g", "Gib mir eine Liste von 10 Begriffen zu [Thema] und eine Liste von Definitionen in gemischter Reihenfolge. Lass mich zuordnen und bewerte danach.", "Gut als Warm-up vor dem eigentlichen Lernen."),
+        P("Lernfragen priorisieren", "y", "Hier sind die Themen meiner Klausur: [Themenliste]. Frage mich, wie viel Zeit ich pro Thema habe und wie sicher ich bin, und hilf mir, eine Reihenfolge zu begründen. Entscheide nicht für mich.", "Du kennst deinen Stand besser als die KI."),
+        P("Fehlerprotokoll führen", "g", "Hier sind Fehler aus meinen letzten Übungsaufgaben: [Fehler]. Ordne sie nach Ursache (Wissen, Flüchtigkeit, Zeit, Verständnis) und frage mich, was ich dagegen tun kann.", "Aus den Mustern ziehst du die Konsequenzen selbst."),
+        P("Transferfragen stellen", "g", "Stelle mir 5 Fragen zu [Thema], die nicht im Skript stehen, aber mit dem Gelernten beantwortbar sind. Lass mich zuerst antworten.", "Das ist näher an echten Klausuren als Auswendiglernen."),
+        P("Beispielklausur vorbereiten", "g", "Stelle mir eine Beispielklausur zu [Fach] mit [Anzahl] Aufgaben zusammen, die sich an meinen Themen [Themen] orientiert. Gib Zeitvorgaben je Aufgabe und zeige die Lösung erst nach Abgabe.", "Gleiche die Lösung mit dem Skript ab."),
+        P("Formelsammlung erstellen", "y", "Erstelle aus meinem Material [Material] eine Liste der wichtigsten Formeln mit Bedeutung der Variablen. Markiere Formeln, bei denen du dir unsicher bist.", "Formeln prüfst du im Skript."),
+        P("Konzept in drei Sätzen", "g", "Ich fasse [Konzept] in drei Sätzen zusammen: [Sätze]. Stelle Fragen, wo ich Wichtiges weggelassen oder vereinfacht habe.", "Gut als letzter Check vor der Klausur."),
+        P("Altklausuren auswerten", "y", "Hier sind Aufgabentypen aus Altklausuren: [Aufgaben]. Frage mich, welche Themen wie oft vorkommen, und hilf mir zu begründen, was ich priorisiere.", "Nutze nur Altklausuren, die du verwenden darfst."),
+        P("Lerngruppe moderieren", "g", "Unsere Lerngruppe behandelt [Thema]. Erstelle 6 Fragen, die wir uns gegenseitig stellen können, ohne Antworten. Wir diskutieren sie selbst.", "Diskutiert und vergleicht danach mit dem Skript.")
+      ]},
+      { name: "Präsentation und Prüfung", items: [
+        P("Referat vorbereiten", "g", "Mein Referat zu [Thema] dauert [Minuten] Minuten. Hier ist meine Gliederung: [Gliederung]. Stelle mir 5 kritische Fragen, die das Publikum stellen könnte.", "Du übst das Antworten, die Folien machst du selbst."),
+        P("Mündliche Prüfung üben", "g", "Prüfe mich mündlich zu [Thema]. Stelle eine Frage nach der anderen, hake nach, wenn meine Antwort oberflächlich ist, und gib erst am Ende eine Gesamtrückmeldung.", "Sprich die Antworten laut aus, das ist näher an der Prüfung."),
+        P("Einstieg ins Referat", "g", "Ich möchte mein Referat zu [Thema] so beginnen: [Idee]. Stelle mir Fragen, ob der Einstieg Aufmerksamkeit weckt und zum Thema führt. Schreibe keinen eigenen Einstieg.", "Den Einstieg übst du laut."),
+        P("Folien prüfen", "g", "Hier ist der Text meiner Folien: [Folientexte]. Zeige Folien mit zu viel Text und Stellen, die ein Publikum ohne Vorwissen nicht versteht. Schreibe nichts um.", "Die Gestaltung beurteilst du selbst."),
+        P("Redezeit abschätzen", "y", "Mein Vortrag soll [Minuten] Minuten dauern. Mein Skript hat [Wörterzahl] Wörter. Schätze die Dauer und nenne Abschnitte, die ich kürzen oder verlängern sollte.", "Stoppe die Zeit zusätzlich selbst."),
+        P("Publikumsfragen vorbereiten", "g", "Mein Thema ist [Thema], mein Publikum besteht aus [Zielgruppe]. Nenne 8 Fragen, die nach dem Vortrag kommen könnten, geordnet von leicht bis schwierig.", "Antworte laut und ohne Notizen."),
+        P("Vortragsstil prüfen", "y", "Hier ist das Skript meines Vortrags: [Skript]. Markiere zu lange Sätze, Schachtelsätze und Fachbegriffe ohne Erklärung. Schreibe nichts um.", "Sprich den Vortrag laut, nicht nur im Kopf."),
+        P("Schluss mit Wirkung", "g", "Mein Vortrag endet mit [Schluss]. Stelle Fragen, ob die Kernaussage bei den Zuhörenden hängen bleibt. Schlage keinen neuen Schluss vor.", "Der Schluss gehört dir."),
+        P("Nervosität verstehen", "y", "Ich bin vor Vorträgen sehr nervös. Nenne Strategien zur Vorbereitung und für die ersten zwei Minuten, die ich ausprobieren kann. Gib keine medizinischen Ratschläge.", "Bei starker Angst hilft die psychologische Beratung deiner Hochschule."),
+        P("Handout prüfen", "g", "Hier ist mein Handout zum Referat über [Thema]: [Text]. Zeige, ob es den Vortrag ergänzt oder nur wiederholt, und was fehlt. Schreibe nichts um.", "Quellen gibst du vollständig an."),
+        P("Rückfragen beantworten üben", "g", "Ich beantworte dir gleich Fragen zu meinem Vortrag über [Thema]. Stelle zuerst eine Verständnisfrage, danach eine kritische und danach eine Frage, auf die ich keine Antwort wissen kann.", "Übe auch, „Das weiß ich nicht“ zu sagen."),
+        P("Visualisierung durchdenken", "g", "Ich will [Aussage] auf einer Folie zeigen. Stelle Fragen, welche Darstellung dafür passt. Mache keinen Gestaltungsvorschlag.", "Die Folie gestaltest du selbst.")
+      ]},
+      { name: "Verstehen und Lernen", items: [
+        P("Neues Thema erschließen", "g", "Erkläre mir [Thema] so, dass ich es als [Vorwissen, z. B. Erstsemester im Fach X] verstehe. Nutze ein Beispiel und stelle mir am Ende eine Verständnisfrage.", "Danach in eigenen Worten wiedergeben, um das Verständnis zu testen."),
+        P("Begriffe klären", "g", "Erkläre den Begriff [Begriff] mit einer Definition, einem Beispiel und einem häufigen Missverständnis. Sage, wenn Fachleute den Begriff unterschiedlich verwenden.", "Für Arbeiten die Definition aus einem Fachbuch zitieren."),
+        P("Analogie finden", "g", "Erkläre [Konzept] mit einer Analogie aus [Alltagsbereich]. Nenne danach, an welchen Stellen die Analogie nicht mehr passt.", "Analogien helfen beim Einstieg, ersetzen aber nicht die genaue Definition."),
+        P("Vorwissen testen", "g", "Ich will [Thema] lernen. Stelle mir 5 Fragen, mit denen du herausfindest, was ich schon weiß, und schlage danach vor, wo ich anfangen sollte.", "Beantworte die Fragen ehrlich und ohne nachzuschlagen."),
+        P("Unterschiede verstehen", "g", "Erkläre den Unterschied zwischen [Begriff A] und [Begriff B] mit je einem Beispiel und einem Beispiel, bei dem man sie verwechseln könnte.", "Kontrolliere die Abgrenzung im Lehrbuch."),
+        P("Lernstrategie finden", "y", "Ich lerne [Fach] und habe Probleme mit [Problem]. Nenne 3 Lernmethoden, die dazu passen, und erkläre, wie ich eine davon in dieser Woche ausprobiere.", "Probiere eine Methode ein paar Tage aus, bevor du wechselst."),
+        P("Wochenplan für Studium und Alltag", "y", "Hier sind meine festen Termine: [Termine] und meine Aufgaben diese Woche: [Aufgaben]. Frage mich nach Prioritäten und Energie über den Tag und schlage dann einen Plan vor, den ich anpasse.", "Lass Pausen und Puffer stehen."),
+        P("Motivation klären", "y", "Ich schiebe [Aufgabe] seit [Zeit] vor mir her. Stelle Fragen, die mir helfen herauszufinden, woran es liegt, und nenne dann einen kleinen ersten Schritt.", "Bei anhaltender Überforderung helfen die Beratungsstellen deiner Hochschule."),
+        P("Notizen nach der Vorlesung festigen", "g", "Ich habe gerade eine Vorlesung zu [Thema] besucht. Stelle mir 5 Fragen, die ich aus dem Gedächtnis beantworten soll, bevor ich meine Notizen ansehe.", "Antworte zuerst ohne Notizen."),
+        P("Konzeptkarte ergänzen", "g", "Hier sind die Begriffe zu [Thema] und wie ich sie verbinde: [Begriffe und Verbindungen]. Frage mich, welche Verbindungen fehlen oder falsch sind.", "Zeichne die Karte danach neu."),
+        P("Fachtext verständlich machen", "g", "Ich erkläre dir jetzt [Thema] so, als wärst du [Zielgruppe]. Sage mir danach, welche Begriffe du nicht verstanden hast. Erkläre sie nicht.", "Das Erklären zeigt, was du wirklich verstanden hast."),
+        P("Warum-Fragen stellen", "g", "Stelle mir zu [Thema] eine Kette von Warum-Fragen, bis ich eine Antwort nicht mehr weiß. Gib keine Antworten.", "Schlage die offenen Stellen nach."),
+        P("Beispiel und Gegenbeispiel", "g", "Nenne mir für [Konzept] ein Beispiel und ein Gegenbeispiel und frage mich, warum das Gegenbeispiel nicht zählt.", "Gut für Abgrenzungen.")
+      ]},
+      { name: "Abschlussarbeit", items: [
+        P("Zeitplan für die Abschlussarbeit", "y", "Meine Abschlussarbeit ist am [Datum] fällig, der Umfang beträgt [Seiten] Seiten. Ich arbeite [Stunden] pro Woche daran. Erstelle einen Zeitplan mit Meilensteinen für Recherche, Schreiben und Überarbeitung und plane Puffer ein.", "Stimme den Plan mit deiner Betreuung ab."),
+        P("Exposé prüfen", "g", "Hier ist mein Exposé: [Exposé]. Prüfe, ob Fragestellung, Methode, Forschungsstand und Zeitplan klar sind, und nenne offene Punkte als Fragen. Schreibe nichts um.", "Das Exposé besprichst du mit deiner Betreuung."),
+        P("Betreuungsgespräch vorbereiten", "g", "Ich habe ein Gespräch mit meiner Betreuung zu [Thema]. Mein Stand: [Stand]. Hilf mir, 5 konkrete Fragen vorzubereiten, damit ich danach genau weiß, wie es weitergeht.", "Notiere dir im Gespräch die Antworten selbst."),
+        P("Verteidigung üben", "g", "Ich verteidige meine Arbeit zu [Thema]. Meine Kernergebnisse: [Ergebnisse]. Stelle mir kritische Fragen zu Methode, Grenzen und Alternativen, eine nach der anderen, und warte auf meine Antwort.", "Übe die Antworten laut."),
+        P("Gliederung der Arbeit prüfen", "g", "Meine Abschlussarbeit hat diese Kapitel: [Gliederung]. Frage mich, wie jedes Kapitel zur Forschungsfrage [Frage] beiträgt, und zeige Kapitel, die schwer zu begründen sind.", "Besprich die Gliederung mit der Betreuung."),
+        P("Methodenkapitel kritisch lesen", "g", "Hier ist mein Methodenkapitel: [Text]. Frage mich, ob jemand die Studie mit dieser Beschreibung wiederholen könnte, und zeige Stellen, an denen Details fehlen.", "Ergänzungen schreibst du selbst."),
+        P("Limitationen finden", "g", "Meine Arbeit untersucht [Thema] mit [Methode]. Stelle Fragen, die zu den Grenzen meiner Arbeit führen. Formuliere die Limitationen nicht für mich.", "Nenne die Grenzen offen in der Arbeit."),
+        P("Danksagung und Formales", "y", "Ich gebe meine Arbeit an der [Hochschule] ab. Hilf mir, eine Checkliste für Formales zu erstellen (Titelblatt, Verzeichnisse, Erklärung). Beachte, dass die Vorgaben meiner Hochschule maßgeblich sind.", "Prüfe die Checkliste gegen die Prüfungsordnung."),
+        P("Stand der Arbeit einschätzen", "g", "Meine Abschlussarbeit hat [Seiten] von [Zielseiten] Seiten, mein Stand: [Stand]. Frage mich, was noch fehlt und wo das größte Risiko liegt. Erstelle keinen Plan.", "Besprich den Stand mit der Betreuung."),
+        P("Kapitelübergänge planen", "g", "Meine Kapitel: [Kapitel]. Frage mich, wie ich jeweils vom einen zum nächsten Kapitel überleite. Formuliere die Übergänge nicht.", "Übergänge formulierst du selbst."),
+        P("Datenquellen dokumentieren", "y", "Meine Arbeit nutzt diese Daten: [Datenquellen]. Frage mich, was ich über Herkunft, Erhebung und Aufbereitung dokumentieren muss.", "Maßgeblich sind die Anforderungen deiner Betreuung.")
+      ]},
+      { name: "Bewerbung und Beruf", items: [
+        P("Anschreiben hinterfragen", "g", "Hier ist mein Anschreiben für [Stelle bei Firma]: [Text]. Stelle Fragen, die zeigen, ob klar wird, warum ich passe und was ich mitbringe. Schreibe nichts um.", "Gib keine echten Adressen oder Ausweisdaten ein."),
+        P("Lebenslauf prüfen", "g", "Hier sind die Stichpunkte meines Lebenslaufs: [Stichpunkte]. Zeige Stellen, an denen Wirkung, Zeitlücken oder Unklarheiten auffallen könnten. Formuliere nichts um.", "Anonymisiere Namen und Kontaktdaten vorher."),
+        P("Vorstellungsgespräch üben", "g", "Du führst ein Vorstellungsgespräch für [Position] in [Branche]. Stelle eine Frage nach der anderen, hake nach und gib erst am Ende eine Gesamtrückmeldung.", "Antworte laut."),
+        P("Gehaltsverhandlung vorbereiten", "y", "Ich will für [Position] über das Gehalt sprechen. Stelle Fragen, die mir helfen, meine Argumente und meine Grenzen zu klären. Nenne keine konkreten Gehaltszahlen.", "Zahlen recherchierst du selbst."),
+        P("Praktikumsziele klären", "g", "Ich beginne ein Praktikum bei [Firma] im Bereich [Bereich]. Stelle Fragen, die mir helfen, drei Lernziele zu formulieren. Formuliere sie nicht für mich.", "Besprich die Ziele mit deinem Betreuer."),
+        P("Motivationsschreiben strukturieren", "g", "Ich bewerbe mich auf [Stelle]. Meine Stichpunkte: [Stichpunkte]. Frage mich nach Beispielen, die meine Motivation belegen. Schreibe nichts.", "Verwende nur wahre Angaben."),
+        P("Stärken und Schwächen erklären", "g", "Frage mich nach meinen Stärken und Schwächen für [Position] und hake nach, bis ich konkrete Beispiele nenne.", "Antworte ehrlich."),
+        P("Netzwerken vorbereiten", "g", "Ich gehe auf [Veranstaltung]. Stelle mir Fragen, mit denen ich eine kurze Vorstellung von mir (30 Sekunden) selbst formuliere.", "Die Vorstellung übst du laut."),
+        P("Absage auswerten", "y", "Ich habe eine Absage für [Position] erhalten. Stelle Fragen, die mir helfen herauszufinden, was ich beim nächsten Mal anders machen könnte. Interpretiere die Absage nicht.", "Frage wenn möglich beim Unternehmen nach Feedback.")
+      ]},
+      { name: "Gruppenarbeit", items: [
+        P("Aufgaben im Team verteilen", "g", "Unser Team hat [Anzahl] Personen und diese Aufgaben: [Aufgaben]. Stelle Fragen zu Stärken und Zeit, damit wir selbst eine faire Verteilung finden. Verteile nicht selbst.", "Entscheidet im Team."),
+        P("Sitzung vorbereiten", "g", "Wir treffen uns zu [Thema], die Sitzung dauert [Minuten] Minuten. Erstelle eine Agenda mit Zeiten und einer Frage pro Punkt.", "Passt die Zeiten an euer Team an."),
+        P("Konflikt ansprechen", "y", "In meinem Team gibt es ein Problem: [anonymisierte Schilderung]. Stelle Fragen, die mir helfen, das Gespräch vorzubereiten. Gib keine Schuldzuweisungen und keine Urteile.", "Nenne keine Namen."),
+        P("Protokoll strukturieren", "g", "Hier sind meine Stichpunkte aus der Sitzung: [Stichpunkte]. Ordne sie in Beschlüsse, offene Fragen und Aufgaben mit Verantwortlichen. Ergänze nichts.", "Das Team bestätigt das Protokoll."),
+        P("Zeitplan im Team abstimmen", "g", "Unser Team hat bis [Datum] Zeit für [Aufgabe]. Stelle Fragen, mit denen wir selbst einen Zeitplan mit Zwischenzielen aufstellen. Erstelle keinen Plan.", "Entscheidet gemeinsam."),
+        P("Feedback im Team geben", "g", "Ich möchte meinem Teammitglied Feedback zu [Beitrag] geben. Stelle Fragen, wie ich es konkret und fair formuliere. Schreibe kein Feedback.", "Nenne keine Namen."),
+        P("Beiträge zusammenführen", "y", "Wir haben in der Gruppe diese Teile geschrieben: [Stichpunkte der Teile]. Frage uns, wo Begriffe, Gliederung oder Stil nicht zusammenpassen.", "Fügt die Teile selbst zusammen.")
+      ]}
+    ]},
+
+    { name: "Erstellen", color: "#8250DF", cats: [
+      { name: "Gliederungen erstellen", items: [
+        P("Gliederung für eine Hausarbeit", "y", "Erstelle einen Gliederungsvorschlag für eine Hausarbeit zu [Thema] im Fach [Fach] mit [Seiten] Seiten und der Forschungsfrage [Frage]. Nenne zu jedem Kapitel in zwei Sätzen, was dort geklärt wird, und schlage eine Seitenverteilung vor. Kennzeichne Annahmen, die du getroffen hast.", "Das ist ein Entwurf. Du prüfst ihn, passt ihn an und stimmst ihn mit deiner Betreuung ab."),
+        P("Gliederung aus eigenen Stichpunkten", "g", "Hier sind meine Stichpunkte zu [Thema]: [Stichpunkte]. Ordne sie zu einer Gliederung mit Haupt- und Unterpunkten. Ergänze nichts Neues und markiere Punkte, die nicht in die Gliederung passen.", "Die Inhalte stammen von dir, die KI sortiert nur."),
+        P("Drei Gliederungen im Vergleich", "y", "Erstelle drei unterschiedliche Gliederungen für eine Arbeit zu [Thema] im Fach [Fach] (zum Beispiel chronologisch, thematisch, problemorientiert). Nenne zu jeder Vor- und Nachteile. Ich wähle selbst.", "Die Entscheidung triffst du und begründest sie."),
+        P("Gliederung für ein Referat", "y", "Mein Referat zu [Thema] dauert [Minuten] Minuten für [Zielgruppe]. Erstelle eine Gliederung mit Zeitangaben pro Abschnitt, Einstieg und Schluss. Nutze nur Stichpunkte.", "Die Inhalte füllst du selbst."),
+        P("Gliederung für eine Abschlussarbeit", "y", "Meine Abschlussarbeit im Fach [Fach] behandelt [Thema] mit der Methode [Methode]. Erstelle einen Gliederungsvorschlag mit typischen Kapiteln (Einleitung, Forschungsstand, Methode, Ergebnisse, Diskussion, Fazit) und nenne zu jedem, was hineingehört.", "Prüfe die Vorgaben deines Instituts und der Betreuung."),
+        P("Gliederung für einen Essay", "y", "Ich schreibe einen Essay mit der These [These] und [Seiten] Seiten. Erstelle eine Gliederung mit Einleitung, Argumentationsschritten, Gegenargument und Schluss. Nur Stichpunkte, keine ausformulierten Absätze.", "Die Argumente und Belege ergänzt du selbst."),
+        P("Gliederung für einen Praktikumsbericht", "y", "Ich war [Dauer] Praktikant:in bei [Firma] im Bereich [Bereich]. Erstelle eine Gliederung für den Praktikumsbericht mit Fragen, die ich in jedem Kapitel beantworten sollte.", "Beachte die Vorgaben deiner Hochschule und Firma."),
+        P("Gliederung für einen Laborbericht", "y", "Erstelle eine Gliederung für ein Versuchsprotokoll zu [Versuch] mit den üblichen Teilen und je einer Leitfrage pro Teil. Erfinde keine Messwerte.", "Messwerte und Auswertung stammen von dir."),
+        P("Leitfragen pro Kapitel", "g", "Hier ist meine Gliederung: [Gliederung]. Formuliere zu jedem Kapitel zwei Leitfragen, die ich beim Schreiben beantworten soll. Schreibe die Antworten nicht.", "Die Fragen helfen beim Schreiben, ohne dir Text abzunehmen.")
+      ]},
+      { name: "Präsentationen erstellen", items: [
+        P("Foliengerüst für einen Vortrag", "y", "Erstelle ein Foliengerüst für einen Vortrag zu [Thema] mit [Minuten] Minuten für [Zielgruppe]. Nenne pro Folie Titel, 2 bis 3 Stichpunkte und eine Zeitangabe. Keine Fließtexte.", "Das Gerüst ist ein Entwurf. Inhalte und Gestaltung machst du selbst."),
+        P("Folientitel als Aussagen", "y", "Hier sind meine Folientitel: [Titel]. Formuliere sie als Aussagesätze, die die Kernbotschaft jeder Folie zeigen. Ändere nicht den Inhalt.", "Prüfe, ob die Aussagen zu deinen Belegen passen."),
+        P("Sprechnotizen aus Folien", "y", "Hier sind meine Folien als Stichpunkte: [Folien]. Nenne zu jeder Folie 3 Stichpunkte, was ich dazu sagen könnte. Ich formuliere sie in eigenen Worten.", "Sprich frei und nicht vom Blatt."),
+        P("Roten Faden eines Vortrags prüfen", "g", "Hier ist die Abfolge meiner Folien: [Folien]. Zeige, wo der rote Faden reißt oder die Reihenfolge nicht logisch ist. Baue nichts um.", "Die Reihenfolge änderst du selbst."),
+        P("Kurzpitch aufbauen", "y", "Ich will [Idee oder Projekt] in [Minuten] Minuten pitchen. Erstelle ein Gerüst mit Problem, Lösung, Nutzen, Beleg und Aufruf. Nur Stichpunkte.", "Zahlen und Belege lieferst du selbst."),
+        P("Posterstruktur", "y", "Erstelle eine Struktur für ein wissenschaftliches Poster zu [Thema]: Abschnitte, welche Inhalte hineingehören und ungefähre Anteile der Fläche. Nenne keine Inhalte.", "Gestaltung und Texte machst du selbst."),
+        P("Handout-Gerüst", "y", "Erstelle ein Gerüst für ein einseitiges Handout zu meinem Vortrag über [Thema] mit Abschnitten und Hinweisen, was jeweils hineingehört.", "Quellen führst du vollständig auf."),
+        P("Visualisierung vorschlagen", "y", "Ich will [Aussage] mit [Daten] zeigen. Nenne drei Darstellungsformen, erkläre Vor- und Nachteile und beschreibe, worauf ich bei Achsen und Farben achten soll. Erstelle keine Grafik.", "Die Grafik erstellst du selbst."),
+        P("Einleitung des Vortrags skizzieren", "y", "Nenne fünf Möglichkeiten, einen Vortrag über [Thema] vor [Zielgruppe] zu beginnen (zum Beispiel Frage, Beispiel, Zahl). Gib nur Stichpunkte.", "Den Einstieg formulierst du selbst.")
+      ]},
+      { name: "Lernmaterial erstellen", items: [
+        P("Lernzusammenfassung aus meinem Skript", "y", "Erstelle aus meinem Material [Material] eine Lernzusammenfassung von höchstens einer Seite mit Kernbegriffen und Zusammenhängen. Nutze nur Inhalte aus dem Material und markiere Unklares.", "Prüfe die Zusammenfassung gegen dein Skript."),
+        P("Übungsaufgaben mit Lösungen", "y", "Erstelle 5 Übungsaufgaben zu [Thema] im Fach [Fach] mit steigender Schwierigkeit. Gib die Lösungen getrennt am Ende an.", "Rechne selbst und gleiche die Lösungen mit dem Skript ab."),
+        P("Spickzettel-Gerüst", "y", "Erstelle aus [Material] ein Gerüst für einen Lernzettel mit den wichtigsten Begriffen, Formeln und Zusammenhängen auf einer Seite. Markiere, was du für unsicher hältst.", "Erlaubte Hilfsmittel regelt deine Prüfungsordnung."),
+        P("Mindmap als Textstruktur", "g", "Erstelle aus meinen Notizen [Notizen] eine Mindmap als eingerückte Liste mit Hauptast, Ästen und Zweigen. Ergänze nichts.", "Zeichne die Mindmap danach selbst."),
+        P("Quiz mit Erklärungen", "y", "Erstelle ein Quiz mit 8 Fragen zu [Thema] (gemischt: offen und Multiple Choice) mit Lösungen und kurzen Erklärungen am Ende.", "Prüfe die Lösungen gegen dein Material."),
+        P("Vergleichstabelle erstellen", "y", "Erstelle eine Vergleichstabelle zu [Konzepte] nach den Kriterien [Kriterien]. Markiere Felder, bei denen du dir unsicher bist.", "Die Inhalte prüfst du im Skript."),
+        P("Zeitstrahl aus dem Stoff", "y", "Erstelle aus meinem Material [Material] einen Zeitstrahl mit Jahreszahlen und je einem Satz. Nutze nur Angaben aus dem Material.", "Jahreszahlen immer gegenprüfen."),
+        P("Beispiele zu einem Konzept", "y", "Nenne mir drei unterschiedliche Beispiele für [Konzept] im Fach [Fach] mit je einem Satz Erklärung, warum es ein Beispiel ist.", "Beispiele gleichst du mit deinem Lehrbuch ab."),
+        P("Lernplan für ein Semester", "y", "Ich habe im Semester [Anzahl] Module mit diesen Prüfungen: [Prüfungen und Termine]. Erstelle einen Plan nach Wochen mit Lernphasen, Wiederholungen und Puffern.", "Passe den Plan an deinen Alltag an.")
+      ]},
+      { name: "Dokumente und Vorlagen", items: [
+        P("E-Mail an Dozierende (Entwurf)", "y", "Schreibe einen Entwurf für eine sachliche, höfliche E-Mail an [Rolle, z. B. Dozent:in] wegen [Anliegen]. Nenne Betreff, Anrede, Anliegen und Bitte in wenigen Sätzen. Verwende Platzhalter statt echter Namen.", "Gib keine echten Namen oder Matrikelnummern ein und lies den Text vor dem Senden."),
+        P("Antrag auf Nachfrist (Entwurf)", "y", "Erstelle den Entwurf eines Antrags auf Verlängerung der Abgabefrist für [Arbeit] aus dem Grund [Grund]. Sachlich, kurz, mit Bitte um Rückmeldung. Verwende Platzhalter statt echter Daten.", "Beachte das Verfahren deiner Hochschule."),
+        P("Literaturverzeichnis formatieren", "y", "Formatiere diese Angaben nach [Zitierstil]: [Angaben]. Erfinde keine fehlenden Angaben, sondern markiere sie mit [fehlt].", "Prüfe die Angaben mit dem Katalog."),
+        P("Vorlage für ein Exzerpt", "g", "Erstelle eine Vorlage zum Exzerpieren von Texten mit Feldern für Quelle, Fragestellung, These, Methode, Ergebnis, Zitate mit Seitenzahl und eigene Anmerkungen.", "Die Inhalte trägst du selbst ein."),
+        P("Fragebogen-Entwurf", "y", "Erstelle einen Entwurf für einen Fragebogen zu [Thema] mit [Anzahl] Fragen und passenden Antwortformaten. Kennzeichne Fragen, die suggestiv sein könnten.", "Teste den Fragebogen und prüfe ihn mit deiner Betreuung."),
+        P("Interviewleitfaden-Entwurf", "y", "Erstelle einen Entwurf für einen Leitfaden für Interviews zu [Thema] mit Einstieg, Hauptfragen, Nachfragen und Abschluss. Formuliere offene Fragen.", "Teste den Leitfaden in einem Probeinterview."),
+        P("Projektplan mit Meilensteinen", "y", "Erstelle einen Projektplan für [Projekt] mit [Anzahl] Personen bis [Datum]: Aufgaben, Meilensteine und Abhängigkeiten als Tabelle.", "Teilt die Aufgaben im Team selbst zu."),
+        P("Checkliste vor der Abgabe", "y", "Erstelle eine Checkliste für die Abgabe von [Arbeitstyp] mit Punkten zu Inhalt, Form, Quellen und Formales. Weise darauf hin, dass die Vorgaben meiner Hochschule maßgeblich sind.", "Gleiche die Liste mit der Prüfungsordnung ab."),
+        P("Sitzungsprotokoll-Vorlage", "g", "Erstelle eine Vorlage für ein Protokoll von Gruppensitzungen mit Datum, Teilnehmenden, Themen, Beschlüssen und Aufgaben mit Verantwortlichen und Fristen.", "Das Team füllt die Vorlage aus.")
+      ]},
+      { name: "Ideen und Entwürfe", items: [
+        P("Themenideen sammeln", "y", "Ich muss eine Arbeit im Fach [Fach] schreiben und interessiere mich für [Interessen]. Nenne 10 mögliche Themen mit je einer möglichen Fragestellung. Bewerte sie nicht.", "Wähle selbst und besprich es mit der Betreuung."),
+        P("Forschungsfragen formulieren", "y", "Mein Thema ist [Thema]. Formuliere 5 unterschiedliche Forschungsfragen (beschreibend, vergleichend, erklärend) und nenne zu jeder, was dafür untersucht werden müsste.", "Die endgültige Frage formulierst du selbst."),
+        P("Titelvarianten sammeln", "y", "Meine Arbeit behandelt [Inhalt]. Nenne 8 mögliche Titel und Untertitel in unterschiedlichem Stil (sachlich, fragend, präzise).", "Der Titel muss zum Inhalt passen."),
+        P("Hypothesen entwerfen", "y", "Meine Fragestellung: [Frage]. Nenne drei mögliche Hypothesen mit je einer Begründung und einer Idee, wie man sie prüfen könnte.", "Begründe die Hypothesen mit Literatur."),
+        P("Thesenpapier-Gerüst", "y", "Erstelle ein Gerüst für ein Thesenpapier zu [Thema] mit Aufbau, Platz für 3 bis 5 Thesen und Hinweisen, was jeweils hineingehört. Formuliere keine Thesen.", "Die Thesen sind deine."),
+        P("Schreibplan pro Woche", "y", "Ich muss [Seiten] Seiten bis [Datum] schreiben und kann [Stunden] pro Woche. Erstelle einen Schreibplan mit Wochenzielen (Seiten oder Abschnitte) und Überarbeitungszeit.", "Passe den Plan an deine Realität an."),
+        P("Absatzaufbau-Vorlage", "g", "Erstelle eine Vorlage für den Aufbau eines wissenschaftlichen Absatzes (Aussage, Beleg, Erklärung, Bezug zur These) mit je einem Hinweis zu jedem Teil. Schreibe keinen Beispielabsatz zu meinem Thema.", "Die Absätze schreibst du selbst."),
+        P("Argumentationsstruktur entwerfen", "y", "Meine These: [These]. Erstelle eine Argumentationsstruktur mit Hauptargumenten, Belegarten, Gegenargument und Entkräftung. Nur Stichpunkte, keine Belege erfinden.", "Belege suchst du selbst."),
+        P("Interviewpartner:innen-Typen planen", "y", "Ich will zu [Thema] Interviews führen. Nenne, welche Arten von Gesprächspartner:innen sinnvoll sein könnten und welche Kriterien für die Auswahl wichtig sind. Nenne keine Personen.", "Auswahl und Einwilligung klärst du selbst.")
+      ]}
+    ]},
+
+    { name: "Wirtschaft", color: "#D97706", cats: [
+      { name: "Fallstudien", items: [
+        P("Analyse der Fallstudie prüfen", "g", "Hier ist meine Analyse der Fallstudie [Fall]: [Text]. Zeige, wo meine Argumentation Annahmen nicht begründet oder Zahlen fehlen. Schreibe nichts um.", "Du bleibst Autor:in der Analyse."),
+        P("Business Case hinterfragen", "g", "Mein Business Case für [Idee]: [Text]. Stelle die 5 kritischsten Fragen, die eine Geschäftsführung stellen würde.", "Die Antworten recherchierst du selbst."),
+        P("SWOT prüfen", "g", "Hier ist meine SWOT-Analyse zu [Unternehmen]: [Text]. Prüfe, ob jeder Eintrag richtig zugeordnet ist (intern oder extern, Stärke oder Schwäche) und zeige Einträge ohne Begründung. Schreibe nichts um.", "Fakten über das Unternehmen belegst du mit eigenen Quellen."),
+        P("Entscheidung mit Kriterien", "g", "Ich muss in der Fallstudie zwischen [Option A] und [Option B] entscheiden. Meine Kriterien: [Kriterien]. Stelle Fragen, die zeigen, ob meine Kriterien vollständig und gewichtet sind. Triff keine Entscheidung.", "Die Entscheidung begründest du selbst."),
+        P("Stakeholder sortieren", "g", "Im Fall [Fall] gibt es folgende Beteiligte: [Beteiligte]. Stelle Fragen zu Interessen, Einfluss und möglichen Konflikten. Bewerte sie nicht selbst.", "Die Bewertung gehört in deine Analyse."),
+        P("Handlungsempfehlung prüfen", "g", "Hier ist meine Handlungsempfehlung zur Fallstudie: [Text]. Prüfe, ob jede Empfehlung aus der Analyse folgt, und zeige Empfehlungen ohne Begründung.", "Du ergänzt die Begründung selbst."),
+        P("Annahmen offenlegen", "g", "Meine Analyse zu [Fall] beruht auf: [Annahmen]. Frage mich bei jeder Annahme, woher ich sie habe.", "Belege die Annahmen mit Quellen."),
+        P("Kennzahlenanalyse planen", "g", "Ich will [Unternehmen] anhand seiner Jahresabschlüsse analysieren. Stelle Fragen, welche Kennzahlen zur Fragestellung passen. Rechne nicht.", "Die Berechnung machst du selbst.")
+      ]},
+      { name: "Rechnen", items: [
+        P("Übungsaufgabe mit Hinweisen", "g", "Gib mir eine Übungsaufgabe zu [Thema, z. B. Kapitalwert oder Break-even]. Löse sie nicht. Gib erst Hinweise, wenn ich nicht weiterkomme, und prüfe danach meinen Rechenweg.", "Zahlen der KI immer nachrechnen."),
+        P("Rechenweg prüfen", "g", "Hier ist mein Rechenweg zu [Aufgabe]: [Rechenweg]. Prüfe Schritt für Schritt, wo der erste Fehler liegt. Nenne das Ergebnis erst, wenn ich danach frage.", "Finde den Fehler zuerst selbst, bevor du das Ergebnis erfragst."),
+        P("Formel verstehen", "g", "Erkläre mir die Formel [Formel] im Fach [Fach]: was jede Größe bedeutet, welche Annahmen gelten und wann die Formel nicht anwendbar ist. Rechne kein Beispiel vor.", "Gleiche Formeln mit dem Skript ab."),
+        P("Annahmen im Modell prüfen", "y", "Hier sind die Annahmen meines Rechenmodells zu [Thema]: [Annahmen]. Welche davon sind unrealistisch oder unbegründet? Rechne nichts nach.", "Zahlen im Modell stammen aus deinen Quellen."),
+        P("Sensitivität durchdenken", "g", "In meinem Modell zu [Thema] hängen die Ergebnisse von [Annahmen] ab. Stelle Fragen, welche Annahme das Ergebnis am stärksten verändern könnte. Rechne nichts.", "Die Sensitivitätsanalyse führst du selbst durch."),
+        P("Plausibilitätscheck", "g", "Mein Ergebnis für [Aufgabe] lautet [Ergebnis]. Frage mich, wie ich prüfen kann, ob die Größenordnung plausibel ist. Sage nicht, ob es stimmt.", "Schätze zuerst grob, dann rechne."),
+        P("Rechenaufgabe in Worten erklären", "g", "Ich erkläre dir den Lösungsweg zu [Aufgabe] in Worten. Frage nach, wenn ein Schritt unklar oder falsch ist. Rechne nicht mit.", "Danach rechnest du selbst."),
+        P("Kosten richtig zuordnen", "g", "Ich ordne diese Kosten zu: [Kosten]. Zeige, welche Zuordnung (fix, variabel, Einzel-, Gemeinkosten) fraglich ist, und stelle eine Frage dazu. Löse nicht auf.", "Gleiche mit dem Skript ab.")
+      ]},
+      { name: "Studien lesen", items: [
+        P("Wirtschaftsstudie einordnen", "y", "Fasse diese wirtschaftswissenschaftliche Studie zusammen: [Text]. Nenne Datenbasis, Methode, Ergebnis und Grenzen der Aussagekraft. Kennzeichne Unsicherheiten.", "Zahlen immer im Original prüfen."),
+        P("Kennzahlen interpretieren", "g", "Hier sind Kennzahlen für [Unternehmen oder Fall]: [Kennzahlen]. Frage mich, wie ich sie interpretiere und was sie nicht aussagen. Interpretiere sie nicht selbst.", "Vergleichswerte der Branche recherchierst du selbst.")
+      ]},
+      { name: "Strategie und Marketing", items: [
+        P("Zielgruppe schärfen", "g", "Ich entwickle ein Konzept für [Produkt oder Dienstleistung]. Stelle 6 kritische Fragen zu Zielgruppe, Bedürfnis und Abgrenzung zur Konkurrenz. Beantworte sie nicht selbst.", "Belege deine Annahmen mit Marktdaten oder eigener Befragung."),
+        P("Marketingmix hinterfragen", "g", "Hier ist mein Marketingmix für [Produkt]: [Text]. Zeige Widersprüche zwischen Produkt, Preis, Platzierung und Kommunikation. Schreibe nichts um.", "Die Gewichtung der Instrumente begründest du selbst."),
+        P("Geschäftsmodell durchfragen", "g", "Hier ist mein Geschäftsmodell als Stichpunkte: [Stichpunkte]. Gehe die Felder des Business Model Canvas durch und stelle zu jedem Feld eine Frage, die ich beantworten muss.", "Zahlen und Annahmen prüfst du mit eigener Recherche."),
+        P("Wettbewerber vergleichen", "y", "Ich vergleiche [Unternehmen A] und [Unternehmen B] nach [Kriterien]. Stelle Fragen, welche Kriterien fehlen oder ungleich gewichtet sind. Nenne keine Zahlen.", "Zahlen holst du aus Geschäftsberichten."),
+        P("Preisstrategie durchdenken", "g", "Ich schlage für [Produkt] folgende Preisstrategie vor: [Text]. Stelle Fragen zu Zahlungsbereitschaft, Kosten und Wettbewerb. Schlage keinen Preis vor.", "Begründe den Preis mit Daten."),
+        P("Wertversprechen prüfen", "g", "Mein Wertversprechen für [Produkt]: [Text]. Frage mich, was die Zielgruppe wirklich davon hat und was die Konkurrenz ähnlich verspricht.", "Belege das Versprechen mit Daten."),
+        P("Marktgröße abschätzen", "y", "Ich will die Marktgröße für [Produkt in Region] abschätzen. Stelle Fragen, mit welchem Vorgehen (Top-down, Bottom-up) ich das tun könnte. Nenne keine Zahlen.", "Zahlen holst du aus echten Quellen.")
+      ]}
+    ]},
+
+    { name: "Informatik und Technik", color: "#2563EB", cats: [
+      { name: "Programmieren", items: [
+        P("Fehler verstehen statt nur beheben", "y", "Mein Code liefert diesen Fehler: [Fehlermeldung]. Hier ist der Code: [Code]. Erkläre mir zuerst, was der Fehler bedeutet und wo die Ursache liegen könnte. Gib mir noch keine fertige Lösung, sondern einen Hinweis, den ich selbst ausprobieren kann.", "Vorgeschlagener Code kann unsicher oder veraltet sein. Bei Abgaben die Regeln des Kurses beachten."),
+        P("Code erklären lassen", "y", "Erkläre mir diesen Code Zeile für Zeile: [Code]. Stelle mir danach 3 Fragen, ob ich ihn verstanden habe.", "Was du nicht erklären kannst, gibst du nicht ab."),
+        P("Code-Review", "g", "Prüfe diesen Code auf Lesbarkeit, Fehlerfälle und Sicherheit: [Code]. Nenne Probleme als Liste, ohne den Code umzuschreiben.", "Du setzt die Verbesserungen selbst um."),
+        P("Testfälle sammeln", "g", "Welche Testfälle (normale, Grenz- und Fehlerfälle) sollte ich für [Funktion mit Beschreibung] schreiben? Nenne sie als Liste. Schreibe keinen Testcode.", "Den Testcode schreibst du selbst."),
+        P("Kommentare und Doku", "y", "Hier ist mein Code: [Code]. Stelle mir Fragen, die in Kommentaren oder einer README beantwortet sein sollten. Schreibe die Dokumentation nicht für mich.", "Kommentare erklären das Warum, nicht das Was."),
+        P("Lesbarkeit verbessern", "g", "Hier ist mein Code: [Code]. Nenne Stellen mit schlechten Namen, zu langen Funktionen oder doppeltem Code. Schreibe nichts um und erkläre jeweils, warum es ein Problem ist.", "Du setzt das Refactoring selbst um."),
+        P("Sicherheit prüfen", "y", "Prüfe diesen Code auf typische Sicherheitsprobleme wie Eingabevalidierung, Injection und Geheimnisse im Code: [Code]. Nenne Fundstellen als Liste ohne Korrektur.", "Gib nie echte Passwörter, Schlüssel oder Zugangsdaten ein."),
+        P("Fehlersuche systematisieren", "g", "Mein Programm macht [Verhalten], soll aber [erwartetes Verhalten]. Stelle mir Fragen, die mich zur Fehlerstelle führen, zum Beispiel was ich schon ausprobiert habe. Nenne die Ursache nicht.", "Das Vorgehen kannst du in Prüfungen übertragen."),
+        P("Konzept ohne Code verstehen", "g", "Erkläre mir [Konzept, z. B. Rekursion] ohne Code mit einem Alltagsbeispiel. Stelle mir danach eine Frage, die ich ohne Code beantworte.", "Setze es danach selbst in Code um."),
+        P("Pseudocode prüfen", "g", "Hier ist mein Pseudocode für [Aufgabe]: [Pseudocode]. Gehe ihn mit einem Beispiel durch und nenne die Stelle, an der das Ergebnis vom erwarteten abweicht. Schreibe ihn nicht um.", "Das Beispiel gehst du auch selbst durch."),
+        P("Commit-Nachricht üben", "y", "Ich habe in meinem Projekt folgendes geändert: [Änderung]. Frage mich nach dem Warum und hilf mir, eine knappe, aussagekräftige Commit-Nachricht zu formulieren.", "Die Nachricht beschreibt, was du wirklich getan hast."),
+        P("Algorithmus in Worten beschreiben", "g", "Ich beschreibe dir in Worten, wie ich [Problem] lösen will. Stelle Fragen zu Randfällen. Schreibe keinen Code.", "Der Code folgt danach von dir."),
+        P("Code-Smells erkennen", "g", "Nenne typische Code-Smells, auf die ich bei [Sprache] achten sollte, und frage mich danach, ob ich sie in meinem Code [Code] finde.", "Du setzt die Verbesserungen selbst um."),
+        P("Testgetriebenes Vorgehen üben", "g", "Ich will [Funktion] mit TDD umsetzen. Frage mich nach dem ersten Test, den ich schreiben würde. Schreibe keinen Test.", "Schreibe den Test selbst."),
+        P("Bibliothek verstehen", "y", "Ich verwende [Bibliothek] für [Aufgabe]. Erkläre kurz das Grundprinzip und worauf Anfänger achten sollten. Nenne keinen konkreten Code.", "Die Dokumentation ist die Referenz.")
+      ]},
+      { name: "Algorithmen", items: [
+        P("Algorithmus Schritt für Schritt", "g", "Lass mich [Algorithmus] Schritt für Schritt an einem Beispiel durchführen. Gib mir die Eingabe vor, prüfe jeden meiner Schritte und verrate nicht im Voraus, was als Nächstes kommt.", "Gut für Klausuren mit Ablaufbeispielen."),
+        P("Laufzeit begründen", "g", "Ich schätze die Laufzeit von [Algorithmus] auf [Laufzeit] ab, weil [meine Begründung]. Prüfe meine Begründung Schritt für Schritt und stelle Fragen an den Stellen, die nicht schlüssig sind.", "Gleiche das Ergebnis mit dem Skript ab."),
+        P("Datenstruktur wählen", "g", "Ich muss in [Aufgabe] folgende Operationen häufig ausführen: [Operationen]. Ich überlege [Datenstruktur]. Stelle Fragen, die zeigen, ob die Wahl passt, und nenne Alternativen nur als Stichwort.", "Die Entscheidung begründest du selbst."),
+        P("Datenbankmodell hinterfragen", "g", "Hier ist mein ER-Modell für [Anwendung]: [Beschreibung]. Stelle Fragen zu Schlüsseln, Beziehungen und Normalisierung. Verändere das Modell nicht.", "Du zeichnest das Modell selbst neu."),
+        P("Invariante finden", "g", "Ich habe die Schleife [Schleife]. Stelle mir Fragen, die mir helfen, eine Schleifeninvariante zu formulieren. Nenne sie nicht.", "Beweise die Invariante selbst."),
+        P("Zwei Algorithmen vergleichen", "g", "Ich vergleiche [Algorithmus A] und [Algorithmus B] für [Problem]. Stelle Fragen zu Laufzeit, Speicher und Eingaben, bei denen einer besser ist.", "Prüfe das Ergebnis im Skript."),
+        P("Rekursion nachvollziehen", "g", "Ich gehe die rekursive Funktion [Funktion] mit der Eingabe [Eingabe] von Hand durch: [meine Schritte]. Zeige die erste Stelle, an der ich abweiche.", "Gehe das Beispiel danach nochmals selbst durch.")
+      ]},
+      { name: "Daten", items: [
+        P("Auswertung planen", "y", "Ich habe [Datenbeschreibung] und die Frage [Frage]. Welche Auswertungsmethoden passen und welche Annahmen müssen erfüllt sein? Rechne nicht selbst.", "Die Auswertung führst du selbst durch und dokumentierst sie."),
+        P("Diagramm kritisieren", "y", "Ich möchte [Aussage] mit einem Diagramm zeigen. Meine Daten: [Datenbeschreibung]. Welche Diagrammtypen passen, und welche Fehler (Achsen, Skalierung, Farben) sollte ich vermeiden? Erstelle nichts selbst.", "Das Diagramm erstellst du selbst."),
+        P("Datenbereinigung planen", "y", "Mein Datensatz zu [Thema] hat [Probleme, z. B. fehlende Werte]. Welche Fragen sollte ich klären, bevor ich bereinige? Nenne keine Code-Lösung.", "Dokumentiere jede Bereinigung."),
+        P("Fehlinterpretation vermeiden", "g", "Ich habe in meinen Daten einen Zusammenhang zwischen [A] und [B] gefunden. Stelle Fragen zu Ursache, Zufall und Störvariablen.", "Begründe deine Schlussfolgerung selbst."),
+        P("Maschinelles Lernen verstehen", "y", "Erkläre mir [Verfahren, z. B. Entscheidungsbaum] und frage danach, wie ich Überanpassung erkennen würde. Nenne keinen Code.", "Gleiche das Verfahren mit dem Skript ab."),
+        P("Testdaten sinnvoll teilen", "g", "Mein Datensatz hat [Größe] Zeilen und zeitliche Abhängigkeit [ja/nein]. Stelle Fragen, wie ich Training und Test sinnvoll aufteile.", "Begründe die Aufteilung in deiner Arbeit.")
+      ]},
+      { name: "Technik", items: [
+        P("Herleitung nachvollziehen", "g", "Ich versuche die Herleitung von [Formel oder Gesetz] nachzuvollziehen und schreibe meine Schritte auf: [Schritte]. Zeige, an welcher Stelle mein Schluss nicht folgt, und stelle eine Rückfrage statt die Lösung zu nennen.", "Formeln mit Skript oder Formelsammlung abgleichen."),
+        P("Einheiten prüfen", "g", "Prüfe die Einheiten in meiner Rechnung: [Rechnung]. Zeige Stellen, an denen Einheiten nicht zusammenpassen. Rechne nichts neu.", "Gewöhne dir an, Einheiten bei jedem Schritt mitzuschreiben."),
+        P("Größenordnung abschätzen", "g", "Wie groß sollte das Ergebnis von [Aufgabe] etwa sein? Stelle mir Fragen, mit denen ich eine Abschätzung selbst durchführe. Nenne die Zahl nicht.", "Vergleiche deine Schätzung mit dem Ergebnis."),
+        P("Skizze beschreiben", "g", "Ich beschreibe dir meine Skizze zu [Aufgabe]: [Beschreibung]. Stelle Fragen, welche Größen, Kräfte oder Annahmen noch fehlen.", "Zeichne danach die Skizze selbst neu."),
+        P("Schaltung oder System beschreiben", "g", "Ich beschreibe dir das System [System]: [Beschreibung]. Stelle Fragen zu Schnittstellen, Ein- und Ausgängen und Annahmen. Entwirf nichts.", "Entwurf und Berechnung bleiben bei dir."),
+        P("Toleranzen bedenken", "g", "In meinem Entwurf für [Bauteil] gibt es Toleranzen bei [Größen]. Stelle Fragen, wo sich Abweichungen aufsummieren könnten.", "Rechne den Fall selbst durch.")
+      ]}
+    ]},
+
+    { name: "Naturwissenschaften und Mathematik", color: "#059669", cats: [
+      { name: "Verstehen", items: [
+        P("Mechanismus erklären", "g", "Ich erkläre dir [Prozess, z. B. Zellatmung] in eigenen Worten. Frage nach, wo ich Schritte auslasse oder verwechsle. Korrigiere erst, wenn ich fertig bin.", "Kernbegriffe im Lehrbuch gegenprüfen."),
+        P("Experiment planen", "g", "Ich will die Hypothese [Hypothese] testen. Stelle Fragen zu Variablen, Kontrollen, Störfaktoren und Stichprobengröße. Entwirf das Experiment nicht selbst.", "Das Design stimmst du mit der Betreuung ab."),
+        P("Aufbau eines Verfahrens verstehen", "y", "Erkläre mir das Prinzip des Verfahrens [Verfahren]: wofür es genutzt wird, wie es funktioniert und typische Fehlerquellen. Nenne keine konkreten Messwerte.", "Konkrete Werte und Protokolle holst du aus der Praktikumsanleitung."),
+        P("Modell und Realität", "g", "Das Modell [Modell] beschreibt [Phänomen]. Frage mich, welche Annahmen es macht und wo es von der Realität abweicht.", "Gleiche die Annahmen mit dem Skript ab."),
+        P("Grundbegriffe abfragen", "g", "Frage mich Grundbegriffe aus [Fach, Thema] ab. Erst die Frage, dann meine Antwort, dann deine Rückmeldung. Ergänze nichts, was nicht gefragt wurde.", "Lies unklare Begriffe im Lehrbuch nach."),
+        P("Vom Experiment zur Theorie", "g", "Ich habe im Versuch [Beobachtung] gesehen. Frage mich, welche Theorien das erklären könnten. Nenne keine Erklärung.", "Die Erklärung muss zu deinen Daten passen."),
+        P("Diagramm lesen lernen", "g", "Ich beschreibe dir ein Diagramm aus meinem Lehrbuch: [Beschreibung]. Frage mich nach Achsen, Einheiten und was daraus folgt.", "Prüfe die Antwort am Original.")
+      ]},
+      { name: "Rechnen und Beweisen", items: [
+        P("Beweis verstehen", "g", "Hier ist ein Beweis zu [Satz]: [Beweis]. Stelle mir zu jedem Schritt eine Frage und lass mich erklären, warum er erlaubt ist.", "Beweise der KI können Fehler enthalten. Nutze sie zum Üben, nicht als Quelle."),
+        P("Rechenweg prüfen", "g", "Hier ist mein Rechenweg zu [Aufgabe]: [Rechenweg]. Prüfe Schritt für Schritt, wo der erste Fehler liegt. Nenne das Ergebnis erst, wenn ich danach frage.", "Finde den Fehler zuerst selbst."),
+        P("Beweisstrategie finden", "g", "Ich will [Satz] beweisen. Nenne drei mögliche Beweisstrategien nur als Stichwort (zum Beispiel Induktion oder Widerspruch) und erkläre nicht, wie der Beweis geht.", "Den Beweis führst du selbst aus."),
+        P("Wo hakt mein Beweis?", "g", "Hier ist mein Beweis von [Satz]: [Beweis]. Zeige die erste Stelle, an der ein Schritt nicht folgt, und stelle eine Frage dazu. Verbessere ihn nicht.", "Prüfe jeden Schritt nach, auch wenn die KI keinen Fehler findet."),
+        P("Rechenaufgabe in Schritte zerlegen", "g", "Ich komme bei [Aufgabe] nicht weiter. Frage mich nach gegebenen und gesuchten Größen und danach, welche Formel sie verbindet. Rechne nicht.", "Die Rechnung führst du selbst durch."),
+        P("Grenzfälle prüfen", "g", "Ich habe für [Aufgabe] die Formel [Formel] hergeleitet. Stelle Fragen zu Grenzfällen (zum Beispiel Null oder unendlich) und zu Einheiten.", "Teste die Formel mit Zahlen."),
+        P("Gleichung umstellen üben", "g", "Ich will die Formel [Formel] nach [Größe] umstellen. Zeige mir keine Lösung, sondern stelle Fragen zum nächsten Umformungsschritt.", "Probe durch Einsetzen."),
+        P("Dimensionsanalyse", "g", "Prüfe, ob meine Formel [Formel] dimensional stimmig ist. Frage mich zu jeder Größe nach der Einheit.", "Gute Selbstkontrolle bei Herleitungen.")
+      ]},
+      { name: "Labor", items: [
+        P("Versuchsprotokoll prüfen", "y", "Hier ist mein Versuchsprotokoll zu [Versuch]: [Text]. Prüfe, ob Fragestellung, Durchführung, Messwerte und Fehlerbetrachtung zusammenpassen. Rechne keine Werte nach, sondern markiere Stellen, die ich nachprüfen sollte.", "Messwerte stammen von dir. Erfinde oder verändere keine Daten."),
+        P("Fehlerrechnung verstehen", "y", "Erkläre mir den Unterschied zwischen systematischen und zufälligen Fehlern und wie ich in [Versuch] die Messunsicherheit abschätze. Rechne nichts mit meinen Messwerten.", "Die Rechnung führst du selbst durch."),
+        P("Diskussion der Ergebnisse", "g", "Meine Ergebnisse im Versuch [Versuch]: [Ergebnisse]. Stelle Fragen, die mich zur Diskussion von Abweichungen und Fehlerquellen führen. Schreibe die Diskussion nicht.", "Die Diskussion schreibst du selbst."),
+        P("Sicherheit im Labor", "y", "Ich arbeite im Praktikum mit [Stoffe oder Geräte]. Nenne Fragen, die ich vor dem Versuch klären sollte. Ersetze nicht die Unterweisung und das Sicherheitsdatenblatt.", "Maßgeblich sind Praktikumsanleitung und Laborleitung."),
+        P("Auswertung der Messwerte planen", "g", "Ich habe Messwerte zu [Versuch]: [Beschreibung der Daten]. Frage mich, welche Auswertung (Mittelwert, Regression, Fehlerfortpflanzung) passt. Rechne nicht.", "Rechne selbst und prüfe mit dem Skript."),
+        P("Messunsicherheit begründen", "g", "Ich schätze die Unsicherheit meiner Messung von [Größe] auf [Wert]. Stelle Fragen, wie ich diese Schätzung begründe.", "Die Begründung gehört ins Protokoll.")
+      ]}
+    ]},
+
+    { name: "Medizin und Gesundheit", color: "#DC2626", cats: [
+      { name: "Lernen", items: [
+        P("Mechanismen abfragen", "g", "Frage mich zu [Thema, z. B. Herzzyklus] ab. Stelle eine Frage nach der anderen mit steigender Schwierigkeit. Bewerte meine Antworten und markiere, was ich im Lehrbuch nachlesen soll.", "Medizinische Aussagen immer im Lehrbuch prüfen. Gib keine Patientendaten ein."),
+        P("Eselsbrücken entwickeln", "y", "Hilf mir, mir [Thema] zu merken. Frage mich zuerst, was ich schon weiß, und schlage dann Eselsbrücken vor. Markiere, bei welchen du dir inhaltlich unsicher bist.", "Prüfe jede Eselsbrücke auf inhaltliche Richtigkeit."),
+        P("Wirkstoffe vergleichen", "y", "Vergleiche [Wirkstoff A] und [Wirkstoff B] in einer Tabelle nach Wirkmechanismus, Indikation und typischen Nebenwirkungen. Nenne keine Dosierungen.", "Dosierungen und Hinweise aus der Fachinformation oder dem Lehrbuch."),
+        P("Anatomie abfragen", "g", "Frage mich zur Anatomie von [Region] ab, eine Frage nach der anderen, von Lage bis Funktion. Sage mir nach jeder Antwort, was ich im Atlas nachschauen soll.", "Der Atlas ist die Referenz."),
+        P("Physiologie verstehen", "g", "Erkläre den Regelkreis von [Funktion, z. B. Blutdruckregulation] Schritt für Schritt und stelle mir danach 3 Fragen. Nenne keine Zahlenwerte.", "Normwerte stehen im Lehrbuch."),
+        P("Lernkarten Pathologie", "g", "Erstelle aus meinen Notizen [Notizen] 10 Lernkarten mit Ursache, Verlauf und Folgen. Nutze nur Inhalte aus den Notizen.", "Prüfe die Karten gegen das Lehrbuch."),
+        P("Differenzialdiagnostische Fragen", "g", "Frage mich zu [Leitsymptom] nach möglichen Ursachen und warte auf meine Antwort. Ergänze danach, was ich ausgelassen habe.", "Nutze das Lehrbuch als Referenz."),
+        P("Laborwerte verstehen", "y", "Ich lerne die Bedeutung von [Laborwert]. Stelle Fragen zu Ursachen für erhöhte und erniedrigte Werte. Nenne keine Referenzbereiche.", "Referenzbereiche stehen im Labor- oder Lehrbuch.")
+      ]},
+      { name: "Fallbeispiele", items: [
+        P("Fall durchdenken", "g", "Ich gebe dir gleich einen fiktiven Fall zu [Thema]. Lass mich zuerst meine Überlegungen und Differenzialdiagnosen nennen und frage dann nach, was ich übersehen habe.", "Nur fiktive oder vollständig anonymisierte Fälle verwenden."),
+        P("Anamnese üben", "g", "Du spielst eine Patientin mit Beschwerden zu [Thema]. Beantworte nur meine Fragen und gib nichts von selbst preis. Am Ende zeige, welche wichtigen Fragen ich nicht gestellt habe.", "Rein fiktive Fälle, keine echten Patientendaten."),
+        P("Differenzialdiagnosen sortieren", "g", "Ich nenne dir gleich Leitsymptome eines fiktiven Falls. Lass mich zuerst Differenzialdiagnosen sammeln und ordnen und stelle dann Fragen zu dem, was ich übersehen habe.", "Du lernst Denkwege, keine Diagnosen für echte Patienten."),
+        P("Gespräch führen", "g", "Du spielst eine Person, der ich eine Diagnose mitteilen soll (fiktiver Fall zu [Thema]). Reagiere realistisch und gib mir am Ende Feedback zu Verständlichkeit und Empathie.", "Rein fiktive Fälle."),
+        P("Leitlinie verstehen", "y", "Ich lese eine Leitlinie zu [Thema]. Stelle Fragen, die mir helfen, Empfehlungsgrad und Evidenz zu verstehen. Gib keine Behandlungsempfehlungen.", "Die Leitlinie selbst ist die Quelle."),
+        P("Untersuchungsablauf üben", "g", "Ich beschreibe dir meinen Ablauf zur Untersuchung von [Region]. Frage nach, was ich vergessen habe. Ergänze nichts selbst.", "Übe an Modellen und mit Kommiliton:innen."),
+        P("Ethik im Fall", "y", "In einem fiktiven Fall zu [Thema] gibt es einen Konflikt zwischen [Prinzipien]. Stelle Fragen, mit denen ich beide Positionen begründe. Triff keine Entscheidung.", "Ethikfragen diskutierst du im Seminar.")
+      ]},
+      { name: "Paper lesen", items: [
+        P("Paper einordnen", "y", "Erkläre mir Aufbau und Aussage dieses Papers: [Abstract]. Kennzeichne, was nicht aus dem Abstract folgt, und nenne mögliche Verzerrungen der Studie.", "Behandlungsempfehlungen niemals aus KI-Antworten ableiten."),
+        P("Studiendesign bewerten", "y", "Hier ist die Beschreibung einer Studie: [Methodenteil]. Stelle Fragen zu Studientyp, Verzerrungen und Aussagekraft. Bewerte die Studie nicht selbst.", "Das Evidenzlevel bestimmst du mit den Kriterien aus dem Kurs."),
+        P("Fachbegriffe in Alltagssprache", "g", "Ich muss [Befund oder Begriff] in Alltagssprache erklären. Ich versuche es so: [meine Erklärung]. Gib Rückmeldung zur Verständlichkeit, ohne die Fachlichkeit zu verändern.", "Fachliche Richtigkeit prüfst du im Lehrbuch."),
+        P("Studienergebnis richtig einordnen", "y", "Eine Studie berichtet [Ergebnis]. Stelle Fragen, was daraus folgt und was nicht (zum Beispiel Kausalität, Verallgemeinerbarkeit). Bewerte nicht selbst.", "Das Studiendesign prüfst du selbst.")
+      ]}
+    ]},
+
+    { name: "Sozial- und Verhaltenswissenschaften", color: "#7C3AED", cats: [
+      { name: "Methoden", items: [
+        P("Methoden vergleichen", "y", "Ich plane eine Studie zu [Fragestellung] im Fach [Fach]. Nenne passende Methoden mit Vor- und Nachteilen. Nenne keine konkreten Quellen.", "Die Wahl begründest du mit Fachliteratur."),
+        P("Methodenteil prüfen", "g", "Hier ist mein Methodenteil: [Text]. Frage nach, wo Stichprobe, Durchführung oder Auswertung unklar bleiben. Schreibe nichts um.", "Zeigt Lücken, die Gutachtende bemerken würden."),
+        P("Fragebogen prüfen", "g", "Hier sind meine Fragebogenitems zu [Thema]: [Items]. Markiere suggestive, doppelte oder mehrdeutige Fragen und fehlende Antwortmöglichkeiten. Formuliere nichts um.", "Teste den Fragebogen zusätzlich mit echten Personen."),
+        P("Hypothesen prüfen", "g", "Meine Hypothesen: [Hypothesen]. Prüfe, ob sie testbar, eindeutig und aus der Theorie begründet sind, und nenne Schwächen als Fragen.", "Die Begründung kommt aus der Fachliteratur."),
+        P("Stichprobe begründen", "g", "Meine Stichprobe: [Beschreibung]. Stelle Fragen zu Auswahl, Größe und möglichen Verzerrungen. Entscheide nicht selbst.", "Die Begründung gehört in deinen Methodenteil."),
+        P("Ethikfragen klären", "y", "Ich plane [Studie] mit [Gruppe]. Nenne Fragen zu Einwilligung, Anonymität und Datenschutz, die ich klären muss. Ersetze nicht die Ethikkommission.", "Maßgeblich sind die Vorgaben deines Instituts."),
+        P("Forschungsdesign vergleichen", "g", "Ich schwanke zwischen [Design A] und [Design B] für [Fragestellung]. Stelle Fragen, die mir bei der Entscheidung helfen. Entscheide nicht für mich.", "Begründe deine Entscheidung."),
+        P("Operationalisierung prüfen", "g", "Ich messe [Konstrukt] mit [Indikatoren]. Stelle Fragen, ob die Indikatoren das Konstrukt wirklich abbilden.", "Die Begründung kommt aus der Literatur.")
+      ]},
+      { name: "Theorien", items: [
+        P("Theorien vergleichen", "y", "Erkläre den Unterschied zwischen [Theorie A] und [Theorie B] mit je einem Beispiel. Kennzeichne, wo die Fachdiskussion uneinig ist.", "Für Arbeiten Originalquellen lesen."),
+        P("Theorie anwenden", "g", "Ich will die Theorie [Theorie] auf das Beispiel [Beispiel] anwenden: [meine Anwendung]. Stelle Fragen, wo die Anwendung nicht passt oder Annahmen fehlen.", "Die Theorie liest du im Original."),
+        P("Konstrukte operationalisieren", "g", "Ich will das Konstrukt [Konstrukt] messen. Stelle Fragen, die mir helfen, Indikatoren und Messmethoden zu finden. Nenne keine Skalen.", "Skalen findest du in der Literatur."),
+        P("Theorie und Praxis verbinden", "g", "Ich will die Theorie [Theorie] auf [Praxisfeld] übertragen. Stelle Fragen, an welchen Stellen die Übertragung schwierig wird.", "Belege mit Fachliteratur."),
+        P("Menschenbild erkennen", "y", "In [Theorie] steckt ein bestimmtes Menschenbild. Frage mich, wie ich es erkenne, und lass mich meine Vermutung begründen.", "Lies die Originaltexte.")
+      ]},
+      { name: "Auswertung", items: [
+        P("Verfahren wählen", "y", "Ich habe [Datenbeschreibung] und die Frage [Frage]. Welche Auswertungsverfahren passen und welche Annahmen müssen erfüllt sein? Rechne nicht selbst.", "Prüfe die Annahmen an deinen eigenen Daten."),
+        P("Ergebnisse interpretieren", "g", "Hier ist mein Ergebnis: [Ergebnis]. Frage mich, was es bedeutet und was es nicht bedeutet. Interpretiere es nicht selbst.", "Die Interpretation schreibst du selbst und begründest sie."),
+        P("Statistik-Begriffe erklären", "y", "Erkläre mir [Begriff, z. B. p-Wert oder Effektstärke] mit einem Alltagsbeispiel und einem häufigen Fehlschluss. Rechne nichts mit meinen Daten.", "Gleiche die Definition mit einem Statistik-Lehrbuch ab."),
+        P("Signifikanz richtig lesen", "g", "Mein Ergebnis: [Test] mit p = [Wert] und Effekt [Wert]. Frage mich, was daraus folgt und was nicht. Interpretiere nicht für mich.", "Statistische und praktische Bedeutung sind verschieden."),
+        P("Skalenniveau bestimmen", "g", "Ich habe diese Variablen: [Variablen]. Frage mich bei jeder nach dem Skalenniveau und was das für die Auswertung heißt.", "Gleiche mit dem Skript ab."),
+        P("Diagramm für Ergebnisse wählen", "y", "Ich will [Ergebnis] darstellen. Stelle Fragen, welche Darstellung geeignet ist. Erstelle keine Darstellung.", "Die Darstellung erstellst du selbst.")
+      ]},
+      { name: "Interviews", items: [
+        P("Kategoriensystem prüfen", "y", "Hier ist mein Kategoriensystem für die qualitative Inhaltsanalyse zu [Thema]: [Kategorien mit Definitionen]. Prüfe, ob die Kategorien trennscharf sind und wo Überschneidungen entstehen.", "Gib keine Interviews oder personenbezogenen Daten ein, auch nicht auszugsweise."),
+        P("Interviewleitfaden prüfen", "g", "Hier ist mein Interviewleitfaden zu [Thema]: [Leitfaden]. Markiere Suggestivfragen, geschlossene Fragen und fehlende Themen. Schreibe den Leitfaden nicht um.", "Teste den Leitfaden in einem Probeinterview."),
+        P("Codes prüfen", "y", "Hier sind meine Kategorien und je ein anonymisiertes Beispielzitat: [Kategorien]. Frage mich, ob die Zuordnung eindeutig ist. Kodiere nichts selbst.", "Nutze nur anonymisierte, kurze Beispielzitate."),
+        P("Auswertung nachvollziehbar machen", "y", "Ich werte Interviews mit [Verfahren] aus. Frage mich, was ich dokumentieren muss, damit Dritte meine Schritte nachvollziehen können.", "Keine Interviewinhalte eingeben."),
+        P("Gütekriterien qualitativer Forschung", "g", "Frage mich, wie ich in meiner Studie die Gütekriterien qualitativer Forschung (zum Beispiel Nachvollziehbarkeit) erfülle.", "Die Kriterien findest du im Methodenbuch.")
+      ]}
+    ]},
+
+    { name: "Rechtswissenschaft", color: "#0F766E", cats: [
+      { name: "Gutachten", items: [
+        P("Subsumtion prüfen", "g", "Hier ist meine Subsumtion zu [Fall]: [Text]. Zeige, wo Obersatz, Definition, Subsumtion oder Ergebnis fehlen oder verrutschen. Schreibe das Gutachten nicht um.", "Der Gutachtenstil bleibt deine Übung."),
+        P("Prüfungsschema abfragen", "g", "Frage mich Schritt für Schritt das Prüfungsschema für [Anspruch oder Delikt] ab. Lass mich zuerst antworten und nenne danach, was ich ausgelassen habe.", "Das Schema gleichst du mit deinem Lehrbuch ab."),
+        P("Meinungsstreit sortieren", "y", "Hier ist der Meinungsstreit zu [Problem], wie ich ihn verstehe: [Stichpunkte]. Stelle Fragen, die zeigen, ob ich Argumente und Gegenargumente sauber getrennt habe. Nenne keine Fundstellen.", "Meinungen und Fundstellen prüfst du in Kommentar und Datenbank."),
+        P("Definitionen anwenden", "g", "Ich wende die Definition von [Begriff] auf den Fall an: [meine Subsumtion]. Stelle Fragen, wo die Subsumtion dünn bleibt oder Merkmale fehlen.", "Die Definition prüfst du im Lehrbuch."),
+        P("Gutachten-Gliederung testen", "g", "Hier ist meine Gliederung für den Fall [Fall]: [Gliederung]. Frage mich, ob die Prüfungsreihenfolge sinnvoll ist und was ich übersehen haben könnte.", "Gleiche sie mit dem Prüfungsschema ab."),
+        P("Obersatz formulieren üben", "g", "Der Fall betrifft [Anspruch]. Ich formuliere den Obersatz so: [Obersatz]. Stelle Fragen, ob er alle Voraussetzungen benennt. Formuliere ihn nicht um.", "Übe viele Fälle."),
+        P("Argumente im Meinungsstreit abwägen", "g", "Ich vertrete im Streit um [Problem] die Meinung [Meinung] aus diesen Gründen: [Gründe]. Stelle Fragen zu den stärksten Gegenargumenten.", "Gründe prüfst du im Kommentar.")
+      ]},
+      { name: "Fallprüfung", items: [
+        P("Prüfungspunkte sammeln", "y", "Welche Rechtsfragen stellen sich bei [Fallbeschreibung]? Nenne nur Prüfungspunkte als Stichwörter. Nenne keine Normen, Urteile oder Fundstellen.", "KI erfindet gern Normen und Urteile. Alles im Gesetzestext und in der Datenbank nachprüfen."),
+        P("Sachverhalt strukturieren", "g", "Hier ist ein Sachverhalt: [Sachverhalt]. Stelle Fragen, die mir helfen, Personen, Beziehungen und die zeitliche Abfolge zu klären. Die Skizze erstelle ich selbst.", "Der Sachverhalt in der Klausur wird nicht verändert."),
+        P("Anspruchsgrundlagen sammeln", "y", "Im Fall [Fall] geht es um [Rechtsgebiet]. Welche Fragen sollte ich mir stellen, um passende Anspruchsgrundlagen zu finden? Nenne keine Normen.", "Normen findest du im Gesetz."),
+        P("Rechtsfolge bestimmen", "g", "Im Fall [Fall] sind die Voraussetzungen erfüllt. Frage mich nach der Rechtsfolge und ihren Grenzen, ohne sie zu nennen.", "Normen schlägst du selbst nach.")
+      ]},
+      { name: "Lernen", items: [
+        P("Definitionen abfragen", "g", "Frage mich Definitionen und Tatbestandsmerkmale zu [Rechtsgebiet] ab. Bewerte meine Antworten und sage, was ich im Lehrbuch oder Gesetz nachlesen soll.", "Gleiche jede Definition mit einem Lehrbuch ab."),
+        P("Klausurtaktik üben", "y", "Ich habe [Stunden] für einen Fall mit [Anzahl] Problemen. Frage mich, wie ich die Zeit aufteilen und welche Probleme ich priorisieren würde. Gib keine Zeitaufteilung vor.", "Übe mit echten Altklausuren und Zeitlimit."),
+        P("Aufbaufehler erkennen", "g", "Hier ist ein Ausschnitt meines Gutachtens: [Text]. Zeige Stellen, an denen Urteils- und Gutachtenstil vermischt sind. Schreibe nichts um.", "Schreibe die Stelle selbst neu."),
+        P("Definitionen abgrenzen", "g", "Ich muss [Begriff A] von [Begriff B] abgrenzen. Stelle Fragen zu Beispielen, bei denen die Abgrenzung entscheidend ist.", "Gleiche die Definitionen mit dem Lehrbuch ab.")
+      ]}
+    ]},
+
+    { name: "Geisteswissenschaften", color: "#B45309", cats: [
+      { name: "Interpretation", items: [
+        P("Lesart prüfen", "g", "Hier ist meine Interpretation von [Textstelle oder Werk]: [Text]. Stelle Gegenfragen und zeige alternative Lesarten, ohne meine zu ersetzen.", "Deine Deutung bleibt im Zentrum."),
+        P("Textstelle genau lesen", "g", "Hier ist eine Textstelle: [Textstelle]. Stelle mir Fragen zu Wortwahl, Aufbau und Wirkung, die mir helfen, genauer hinzusehen. Gib noch keine Deutung.", "Die Deutung formulierst du selbst."),
+        P("Kontext erschließen", "y", "Zu [Werk oder Text] gehört ein historischer Kontext. Stelle Fragen, die mir helfen, relevante Kontexte zu finden. Behaupte keine Fakten.", "Fakten belegst du mit Fachliteratur."),
+        P("Begriffsgeschichte", "y", "Ich arbeite mit dem Begriff [Begriff] in [Epoche oder Fach]. Stelle Fragen zu Bedeutungswandel und unterschiedlichen Verwendungen. Nenne keine Autor:innen.", "Die Begriffsgeschichte recherchierst du selbst."),
+        P("Stilmittel erkennen", "g", "Hier ist ein Textausschnitt: [Text]. Frage mich nach Stilmitteln und deren Wirkung, ohne sie zu benennen.", "Prüfe mit Lehrbuch."),
+        P("These in Gliederung übersetzen", "g", "Meine These: [These]. Stelle Fragen, wie ich sie in Kapitel und Argumentationsschritte aufteile. Entwirf keine Gliederung.", "Die Gliederung stimmst du mit der Betreuung ab.")
+      ]},
+      { name: "Argumentation", items: [
+        P("Gegenposition einnehmen", "g", "Vertritt die Gegenposition zu meiner These [These] und diskutiere mit mir. Wenn ich „Stopp“ schreibe, fasse zusammen, welche meiner Argumente nicht getragen haben.", "Übt Argumentieren unter Widerspruch."),
+        P("These präzisieren", "g", "Meine These: [These]. Stelle mir Fragen, die zeigen, ob sie zu allgemein, zu vage oder zu stark formuliert ist. Schlage keine neue These vor.", "Die These stimmst du mit der Betreuung ab."),
+        P("Vergleich strukturieren", "g", "Ich vergleiche [A] und [B]. Stelle Fragen zu Vergleichsgesichtspunkten, die für meine Fragestellung relevant sind. Gib keine fertige Struktur.", "Die Auswahl der Kriterien begründest du."),
+        P("Position von Autor:innen zusammenfassen", "y", "Ich habe die Position von [Autor:in] zu [Thema] so verstanden: [Zusammenfassung]. Frage mich, wo ich sie vereinfacht habe.", "Lies die Textstellen im Original.")
+      ]},
+      { name: "Quellenkritik", items: [
+        P("Quelle befragen", "y", "Hier ist eine Quelle: [Auszug]. Frage mich nach Entstehung, Autorschaft, Adressaten und Absicht. Beantworte die Fragen nicht selbst.", "Fakten zur Entstehung in Fachliteratur prüfen."),
+        P("Sekundärliteratur einordnen", "y", "Hier ist die Position von [Autor:in] zu [Thema], wie ich sie verstehe: [Stichpunkte]. Frage mich, ob ich Kernargument und Belege richtig erfasst habe. Nenne keine weiteren Quellen.", "Den Text liest du im Original."),
+        P("Quellentypen unterscheiden", "g", "Ich arbeite mit [Quellenart]. Erkläre kurz, was bei dieser Quellenart besonders zu beachten ist, und nenne drei Fragen, die ich an sie stellen sollte.", "Methodenliteratur gibt Details."),
+        P("Quellenkorpus begründen", "g", "Mein Quellenkorpus für [Thema]: [Beschreibung]. Stelle Fragen zu Auswahl, Repräsentativität und Lücken.", "Die Begründung gehört in die Arbeit.")
+      ]}
+    ]},
+
+    { name: "Lehramt", color: "#DB2777", cats: [
+      { name: "Unterricht", items: [
+        P("Unterrichtsentwurf reflektieren", "g", "Hier ist mein Unterrichtsentwurf für [Fach, Klasse, Thema]: [Entwurf]. Stelle Fragen zu Lernzielen, Methoden und Zeitplanung und zeige, wo Schüler:innen aussteigen könnten. Schreibe den Entwurf nicht um.", "Die Anforderungen deiner Seminarleitung gehen vor."),
+        P("Stundenziel prüfen", "g", "Hier ist mein Stundenziel für [Fach, Klasse, Thema]: [Ziel]. Prüfe, ob es messbar, schülerorientiert und in der Stunde erreichbar ist, und stelle Rückfragen. Formuliere es nicht um.", "Maßgeblich sind die Vorgaben deines Seminars."),
+        P("Differenzierung bedenken", "g", "In meiner Lerngruppe gibt es [Besonderheiten]. Stelle mir Fragen, wie ich Aufgaben und Hilfen differenzieren könnte. Gib noch keine Lösungen.", "Keine Namen oder personenbezogenen Daten von Kindern eingeben."),
+        P("Aufgabenstellung testen", "g", "Hier ist eine Aufgabe, die ich für [Klasse, Fach] entwickelt habe: [Aufgabe]. Stelle Fragen, wo Schüler:innen die Aufgabe falsch verstehen könnten.", "Teste die Aufgabe, wenn möglich, mit echten Lernenden."),
+        P("Unterrichtseinstieg prüfen", "g", "Mein Einstieg in die Stunde zu [Thema]: [Beschreibung]. Stelle Fragen, ob er Vorwissen aktiviert und neugierig macht. Schreibe keinen neuen Einstieg.", "Die Wirkung zeigt sich im Unterricht."),
+        P("Unterrichtsphasen prüfen", "g", "Mein Stundenverlauf: [Verlauf mit Zeiten]. Frage mich, ob Zeit, Methode und Lernziel in jeder Phase zusammenpassen.", "Die Anforderungen deines Seminars gehen vor."),
+        P("Feedback für Lernende planen", "g", "Ich will den Lernenden Rückmeldung zu [Aufgabe] geben. Stelle Fragen, wie ich sie konkret und lernförderlich formuliere.", "Keine Namen oder Leistungsdaten eingeben.")
+      ]},
+      { name: "Didaktik", items: [
+        P("Konzept mit eigenem Beispiel", "g", "Erkläre mir [didaktisches Konzept]. Lass mich danach ein eigenes Beispiel für [Fach] nennen und gib dazu Feedback.", "Konzepte in der Fachliteratur nachlesen."),
+        P("Methodenwahl begründen", "g", "Ich will in [Thema] die Methode [Methode] einsetzen, weil [Begründung]. Stelle Fragen, die zeigen, ob die Methode zum Lernziel passt. Nenne Alternativen nur als Stichwort.", "Die Begründung gehört in deinen Entwurf."),
+        P("Lernstand diagnostizieren", "g", "Ich will vor [Thema] den Lernstand der Klasse erfassen. Stelle Fragen, die mir helfen, eine kurze Diagnose zu entwerfen. Entwirf sie nicht für mich.", "Passe die Diagnose an deine Klasse an."),
+        P("Medien im Unterricht prüfen", "y", "Ich will [Medium] in meinem Unterricht zu [Thema] einsetzen. Stelle Fragen, ob es dem Lernziel dient und was schiefgehen könnte.", "Beachte Datenschutz und Urheberrecht.")
+      ]},
+      { name: "Praktikum", items: [
+        P("Bericht reflektieren", "g", "Hier ist mein Praktikumsbericht: [Text]. Stelle Fragen, die meine Reflexion vertiefen. Schreibe nichts um.", "Keine Namen oder Daten von Kindern, Eltern oder Lehrkräften eingeben."),
+        P("Stunde nachbesprechen", "g", "Meine Stunde zu [Thema] lief so: [anonymisierte Beschreibung]. Stelle Fragen, die mir helfen, Stärken und Verbesserungen zu erkennen. Gib keine Bewertung ab.", "Rein anonymisierte Schilderungen."),
+        P("Elterngespräch vorbereiten", "y", "Ich bereite ein Gespräch mit Eltern zu [anonymisiertes Anliegen] vor. Stelle Fragen, die mir helfen, Ziele und Formulierungen zu klären. Schreibe kein Gesprächsskript.", "Keine Namen oder Details zu Kindern eingeben."),
+        P("Klassenführung reflektieren", "g", "In meiner Stunde gab es [anonymisierte Situation]. Stelle Fragen, die mir helfen, mein Handeln einzuordnen. Bewerte es nicht.", "Rein anonymisierte Schilderungen.")
+      ]}
+    ]},
+
+    { name: "Gestaltung und Architektur", color: "#4F46E5", cats: [
+      { name: "Konzept", items: [
+        P("Konzept schärfen", "g", "Mein Entwurfskonzept: [Konzept]. Stelle 5 Fragen zu Zielgruppe, Aussage und Umsetzung, die ich beantworten muss, bevor ich weiterarbeite. Mache keine Gestaltungsvorschläge.", "Die gestalterische Entscheidung bleibt bei dir."),
+        P("Moodboard hinterfragen", "g", "Hier ist die Beschreibung meines Moodboards für [Projekt]: [Beschreibung]. Stelle Fragen zu Stimmung, Zielgruppe und Widersprüchen. Mache keine Gestaltungsvorschläge.", "Das Moodboard erstellst du selbst."),
+        P("Entwurf begründen", "g", "Ich habe mich im Entwurf für [Entscheidung] entschieden. Frage mich nach Gründen und Alternativen, bis meine Begründung schlüssig ist.", "Die Begründung gehört in deine Dokumentation."),
+        P("Zielgruppe testen", "g", "Mein Entwurf richtet sich an [Zielgruppe]. Stelle Fragen, die zeigen, ob Gestaltung und Zielgruppe zusammenpassen.", "Teste den Entwurf mit echten Personen."),
+        P("Entwurfsprozess dokumentieren", "g", "Ich habe in meinem Projekt diese Phasen durchlaufen: [Phasen]. Frage mich nach Entscheidungen und Verworfenem, damit ich den Prozess selbst dokumentieren kann.", "Den Text schreibst du selbst."),
+        P("Nutzer:innen-Perspektive einnehmen", "g", "Ich gestalte [Projekt] für [Zielgruppe]. Stelle Fragen aus Sicht dieser Menschen, die ich beantworten sollte, bevor ich weiterarbeite.", "Teste mit echten Personen."),
+        P("Material und Konstruktion hinterfragen", "g", "In meinem Entwurf verwende ich [Material] für [Zweck]. Stelle Fragen zu Eigenschaften, Kosten und Nachhaltigkeit.", "Fakten prüfst du in Fachquellen.")
+      ]},
+      { name: "Präsentation", items: [
+        P("Jury-Fragen üben", "g", "Ich präsentiere [Projekt] in [Minuten] Minuten. Meine Gliederung: [Gliederung]. Stelle die kritischen Fragen einer Jury.", "Antworte laut und ohne Notizen."),
+        P("Konzeptpräsentation straffen", "g", "Ich habe [Minuten] Minuten für [Projekt]. Meine Gliederung: [Gliederung]. Frage mich, welche drei Punkte das Publikum unbedingt mitnehmen soll, und zeige, was davon abweicht.", "Übe den Vortrag laut."),
+        P("Wirkung beschreiben", "g", "Ich beschreibe die Wirkung meines Entwurfs [Beschreibung]. Frage mich, woran man diese Wirkung erkennt. Beurteile den Entwurf nicht.", "Die Beurteilung machen echte Betrachter:innen."),
+        P("Entwurfskritik vorbereiten", "g", "Ich stelle morgen meinen Entwurf [Entwurf] in der Kritik vor. Stelle Fragen, die dort kommen könnten.", "Notiere die Fragen und übe die Antworten.")
+      ]},
+      { name: "Theorie", items: [
+        P("Theorietext auf das Projekt beziehen", "y", "Fasse [Theorietext] in 5 Kernaussagen zusammen und zeige, wie sie sich auf mein Projekt [Projekt] beziehen könnten. Kennzeichne Annahmen.", "Den Theorietext liest du selbst."),
+        P("Referenzprojekte einordnen", "y", "Ich vergleiche mein Projekt mit [Referenz]. Stelle Fragen zu Gemeinsamkeiten und Unterschieden bei Idee, Mittel und Wirkung. Beurteile die Referenz nicht.", "Informationen über Referenzprojekte holst du aus eigenen Quellen."),
+        P("Theorie im Entwurf zeigen", "y", "Ich will [Theorie] in meinem Entwurf sichtbar machen. Stelle Fragen, an welchen Stellen der Bezug erkennbar wird und an welchen nur behauptet ist.", "Zitiere die Theorie sauber."),
+        P("Designentscheidung verteidigen", "g", "Ich habe mich für [Entscheidung] entschieden. Stelle nacheinander drei Einwände, auf die ich antworten muss.", "Antworte laut.")
+      ]}
+    ]},
+
+    { name: "Besser nicht", color: "#E11D48", cats: [
+      { name: "Gegenkarten", items: [
+        R("Abschnitt von der KI schreiben lassen", "Schreibe eine Rohfassung selbst, auch wenn sie holprig ist, und hole danach Feedback zu deinem Text.", "Die bewertete Leistung stammt sonst nicht von dir. Oft ein Verstoß gegen die Prüfungsordnung."),
+        R("Quellenliste erfinden lassen", "Hole Suchbegriffe und suche selbst in Bibliothek und Fachdatenbank.", "KI erfindet Quellen, die echt klingen."),
+        R("Ungelesenen Text zusammenfassen lassen", "Lies selbst, dann lass dir die Zusammenfassung mit Textstellen prüfen.", "Zusammenfassungen lassen Details weg oder erfinden sie."),
+        R("Interviews oder Klausuren hochladen", "Anonymisiere oder lasse die Daten weg.", "Personenbezogene und vertrauliche Daten gehören nicht in öffentliche KI-Dienste."),
+        R("KI-Text abgeben, obwohl es verboten ist", "Kläre die Regeln mit der Lehrperson, bevor du KI einsetzt.", "Maßgeblich sind Prüfungsordnung und Lehrperson."),
+        R("Prüfungsfragen während der Klausur stellen", "Nutze KI nur zur Vorbereitung. In der Prüfung zählt dein eigenes Wissen.", "Das gilt als Täuschungsversuch und kann zum Nichtbestehen führen."),
+        R("Fremde Texte umformulieren lassen", "Gib die Quelle an, lies sie und schreibe in eigenen Worten.", "Ohne Quellenangabe ist das ein Plagiat, auch wenn der Text anders klingt."),
+        R("KI-Antworten ungeprüft zitieren", "Nutze die KI als Hinweis und belege Aussagen mit echten Quellen.", "KI erfindet Zitate und Seitenzahlen."),
+        R("Patienten- oder Mandantendaten eingeben", "Nutze fiktive oder vollständig anonymisierte Fälle.", "Das verletzt Datenschutz und Schweigepflicht."),
+        R("Daten oder Messwerte erfinden lassen", "Nutze nur echte Daten und gib Lücken offen an.", "Erfundene Daten sind wissenschaftliches Fehlverhalten."),
+        R("KI-Text umschreiben lassen, bis Detektoren ihn nicht erkennen", "Schreibe selbst und dokumentiere deinen Prozess, falls du ihn belegen musst.", "KI-Detektoren irren, und du bleibst für Inhalt und Herkunft verantwortlich."),
+        R("Übersetzungen ungeprüft abgeben", "Übersetze selbst und nutze Tools nur für Wörter und Vergleiche.", "Fachbegriffe und Nuancen werden häufig falsch übersetzt."),
+        R("Zusammenfassung der Literatur statt Lesen", "Lies die Quelle selbst und nutze KI nur, um dein Verständnis zu prüfen.", "Du verlierst Details und kannst nicht diskutieren."),
+        R("KI-Antworten als Beleg nennen", "Nenne nur nachprüfbare Quellen und prüfe die Aussage dort.", "Die KI ist keine Quelle."),
+        R("Gesamte Arbeit von der KI gliedern und schreiben lassen", "Gliedere selbst und hole Feedback zu deinem Entwurf.", "Eigenleistung ist die bewertete Leistung."),
+        R("Zitate von der KI erfinden lassen", "Suche echte Zitate in den Quellen.", "KI erfindet Zitate, die plausibel klingen."),
+        R("Bilder oder Daten ohne Kennzeichnung nutzen", "Kennzeichne KI-Nutzung, wenn die Regeln es verlangen.", "Fehlende Kennzeichnung kann als Täuschung gelten."),
+        R("Gruppenarbeit komplett an KI abgeben", "Teilt Aufgaben im Team und nutzt KI zur Reflexion.", "Alle bleiben für ihren Beitrag verantwortlich.")
+      ]}
+    ]}
+  ];
+
+  var CHECKS = [
+    "Ich habe das Ergebnis der KI geprüft (Fakten, Quellen, Zahlen).",
+    "Ich könnte den Inhalt ohne KI selbst erklären.",
+    "Die Prüfungsordnung und meine Lehrperson erlauben diese Nutzung.",
+    "Ich habe keine vertraulichen oder personenbezogenen Daten eingegeben."
+  ];
+
+  /* Aufgaben: fassen die fachübergreifenden Kategorien zu sechs Einstiegen zusammen */
+  var TASKS = [
+    { k: "recherche", t: "Recherchieren", d: "Thema eingrenzen, Suchbegriffe finden, Quellen einordnen", cats: ["Recherche"], ic: '<circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/>' },
+    { k: "lesen", t: "Lesen und zusammenfassen", d: "Texte verstehen und eigene Zusammenfassungen prüfen", cats: ["Zusammenfassen"], ic: '<path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z"/><path d="M22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z"/>' },
+    { k: "schreiben", t: "Schreiben", d: "Gliederung, Feedback auf eigene Texte, Abschlussarbeit", cats: ["Schreiben", "Gliederungen erstellen", "Ideen und Entwürfe", "Abschlussarbeit"], ic: '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/>' },
+    { k: "lernen", t: "Lernen und Klausur", d: "Abfragen lassen, Konzepte erklären, Lernmaterial", cats: ["Klausurvorbereitung", "Verstehen und Lernen", "Lernmaterial erstellen"], ic: '<path d="M22 10 12 5 2 10l10 5 10-5z"/><path d="M6 12v5c0 1.5 3 3 6 3s6-1.5 6-3v-5"/>' },
+    { k: "praesentieren", t: "Präsentieren", d: "Vortrag aufbauen, Folien prüfen, mündliche Prüfung üben", cats: ["Präsentation und Prüfung", "Präsentationen erstellen"], ic: '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M12 16v4M8 20h8"/>' },
+    { k: "organisieren", t: "Organisieren und Team", d: "Gruppenarbeit, Vorlagen, E-Mails, Bewerbung", cats: ["Gruppenarbeit", "Dokumente und Vorlagen", "Bewerbung und Beruf"], ic: '<circle cx="9" cy="8" r="3"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.5"/><path d="M17 14.5c2.5 0 4 1.8 4 4.5"/>' }
+  ];
+  CHECKS.push("Ich habe meine KI-Nutzung so angegeben, wie es meine Hochschule verlangt (z. B. in der Eigenständigkeitserklärung).");
+
+  var GENERAL = ["Alle Fächer", "Erstellen"], NOPE = "Besser nicht";
+  var LAB = { g: "Grün", y: "Gelb", r: "Rot" };
+  var BL = { g: "sinnvoll, du bleibst Autor:in", y: "mit Vorsicht, prüfe das Ergebnis", r: "lieber nicht" };
+  var PH = /\[(?!fehlt\])[^\]\n]+\]/g;
+
+  var ALL = [], BY = {}, CAT = {}, FACH = [], NOPES = [], TASK_OF = {};
+  TASKS.forEach(function (t) { t.cats.forEach(function (c) { TASK_OF[c] = t; }); });
+  AREAS.forEach(function (a, ai) {
+    var gen = GENERAL.indexOf(a.name) >= 0;
+    if (!gen && a.name !== NOPE) FACH.push(ai);
+    a.cats.forEach(function (c, ci) {
+      c.items.forEach(function (it, ii) {
+        it.id = ai + "." + ci + "." + ii; it.cat = c.name; it.area = a.name; it.gen = gen;
+        ALL.push(it); BY[it.id] = it;
+        if (gen) (CAT[c.name] = CAT[c.name] || []).push(it);
+        if (a.name === NOPE) NOPES.push(it);
+      });
+    });
+  });
+  var ORD = { g: 0, y: 1, r: 2 };
+  var byLight = function (list) { return list.map(function (it, i) { return [it, i]; }).sort(function (a, b) { return (ORD[a[0].l] - ORD[b[0].l]) || (a[1] - b[1]); }).map(function (x) { return x[0]; }); };
+
+  /* Zustand: bleibt nur in diesem Browser */
+  var KEY = "kk-playbook-ruhig-v1";
+  var fresh = function () { return { set: [], fav: [], fach: "", fills: {}, area: "", intro: true }; };
+  var S = fresh();
+  try { var saved = JSON.parse(localStorage.getItem(KEY) || "{}"); Object.keys(S).forEach(function (k) { if (saved[k] !== undefined) S[k] = saved[k]; }); } catch (e) {}
+  S.set = (S.set || []).filter(function (id) { return BY[id] && BY[id].l !== "r"; });
+  S.fav = (S.fav || []).filter(function (id) { return BY[id]; });
+  var save = function () { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+  var open = {}, shown = {}, catSel = {}, sideFach = false, panelOpen = false;
+
+  var $ = function (id) { return document.getElementById(id); };
+  var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); };
+  var hl = function (s) { return esc(s).replace(PH, function (m) { return "<mark>" + m + "</mark>"; }); };
+  var ICON = function (d) { return '<svg viewBox="0 0 24 24" aria-hidden="true">' + d + "</svg>"; };
+  var CHEV = '<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
+  var STAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3.5 2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/></svg>';
+  var I = {
+    home: '<path d="M4 11 12 4l8 7v9h-5v-6H9v6H4z"/>',
+    star: '<path d="m12 3.5 2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/>',
+    ban: '<circle cx="12" cy="12" r="8.5"/><path d="m6 6 12 12"/>',
+    fach: '<path d="M12 3l1.8 4.7 4.7 1.8-4.7 1.8L12 16l-1.8-4.7-4.7-1.8 4.7-1.8z"/>',
+    light: '<rect x="8" y="2.5" width="8" height="19" rx="3"/><circle cx="12" cy="7.5" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="12" cy="16.5" r="1.5"/>',
+    check: '<path d="M4 12.5 9 17.5 20 6.5"/>',
+    data: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>'
+  };
+  var toastT;
+  function toast(t) { var el = $("toast"); el.textContent = t; el.classList.add("on"); clearTimeout(toastT); toastT = setTimeout(function () { el.classList.remove("on"); }, 2600); }
+  function openGaps(text) { return (text.match(PH) || []).filter(function (v, i, a) { return a.indexOf(v) === i; }).length; }
+  function copyRaw(text, msg) {
+    var done = function () { toast(msg); };
+    if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(text).then(done, function () { fallback(text); done(); });
+    fallback(text); done();
+  }
+  function copy(text) {
+    var n = openGaps(text);
+    copyRaw(text, n ? "Kopiert. Noch " + n + (n === 1 ? " Lücke" : " Lücken") + " offen: ergänze sie im Chat." : "Kopiert. Füge den Prompt in deinen KI-Chat ein.");
+  }
+  function fallback(text) { var ta = document.createElement("textarea"); ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0"; document.body.appendChild(ta); ta.select(); try { document.execCommand("copy"); } catch (e) {} ta.remove(); }
+  var withFach = function (p) { return S.fach ? p.replace(/\[Fach\]/g, S.fach) : p; };
+
+  /* Lücken */
+  function phKeys(p) {
+    var seen = {}, out = [];
+    (p.match(PH) || []).forEach(function (m) { var k = m.slice(1, -1); if (!seen[k]) { seen[k] = 1; out.push(k); } });
+    return out;
+  }
+  /* Prompt mit eingesetzten Angaben; offene Lücken bleiben markiert */
+  function fillHl(p) {
+    var out = "", last = 0;
+    p.replace(PH, function (m, off) {
+      var k = m.slice(1, -1), v = ((k === "Fach" ? S.fach : S.fills[k]) || "").trim();
+      out += esc(p.slice(last, off)) + (v ? '<b class="filled">' + esc(v) + "</b>" : "<mark>" + esc(m) + "</mark>");
+      last = off + m.length; return m;
+    });
+    return out + esc(p.slice(last));
+  }
+  function fill(p) {
+    return withFach(p).replace(PH, function (m) { var v = (S.fills[m.slice(1, -1)] || "").trim(); return v || m; });
+  }
+  function fieldHtml(k, id) {
+    var v = k === "Fach" ? S.fach : (S.fills[k] || "");
+    return '<div class="field"><label for="' + id + '">' + esc(k) + '</label><input type="text" id="' + id + '" ' + (k === "Fach" ? "data-fach" : 'data-fill="' + esc(k) + '"') + ' value="' + esc(v) + '" autocomplete="off"></div>';
+  }
+  function chatUrl(kind, text) {
+    var enc = encodeURIComponent(text), LONG = 7000;
+    if (kind === "claude") return "https://claude.ai/new" + (enc.length < LONG ? "?q=" + enc : "");
+    if (kind === "chatgpt") return "https://chatgpt.com/" + (enc.length < LONG ? "?q=" + enc : "");
+    return "https://gemini.google.com/app";
+  }
+
+  /* Karten */
+  function card(it, lvl) {
+    var o = !!open[it.id], inSet = S.set.indexOf(it.id) >= 0, isFav = S.fav.indexOf(it.id) >= 0;
+    var bid = "cb-" + it.id.replace(/\./g, "-"), hx = "h" + lvl;
+    var h = '<article class="card' + (o ? " open" : "") + '" data-id="' + it.id + '"><div class="card-top">';
+    h += "<" + hx + ' class="ch-h"><button type="button" class="ch" aria-expanded="' + o + '" aria-controls="' + bid + '"><i class="dot ' + it.l + '" role="img" aria-label="' + LAB[it.l] + '"></i><span class="ct">' + esc(it.t) + (inSet ? '<span class="in-set">Im Set</span>' : "") + "</span>";
+    h += '<span class="cn">' + esc(it.note || "") + "</span>" + CHEV + "</button></" + hx + ">";
+    if (it.l !== "r") h += '<button type="button" class="fav" data-fav aria-pressed="' + isFav + '" aria-label="' + esc(it.t) + ' merken">' + STAR + "</button>";
+    h += "</div>";
+    if (o) {
+      h += '<div class="cb" id="' + bid + '">';
+      if (it.l === "r") {
+        h += '<div class="lab">Stattdessen</div><p class="prompt">' + esc(it.alt) + "</p>";
+      } else {
+        var ks = phKeys(it.p), fid = "cf" + it.id.replace(/\./g, "-");
+        h += '<div class="lab">Prompt</div><p class="prompt" data-pv>' + fillHl(it.p) + "</p>";
+        if (ks.length) {
+          h += '<div class="lab">Lücken ausfüllen</div><div class="fields mini">' + ks.map(function (k, i) { return fieldHtml(k, fid + i); }).join("") + '</div><p class="small">Optional. Lange Texte fügst du besser erst im Chat ein. Keine personenbezogenen oder vertraulichen Daten.</p>';
+        }
+        h += '<p class="why"><b>' + LAB[it.l] + ": " + BL[it.l] + ".</b> " + esc(it.note || "") + "</p>";
+        h += '<div class="acts"><button type="button" class="btn primary" data-act="copy">Kopieren</button><button type="button" class="btn" data-act="add">' + (inSet ? "Aus dem Set nehmen" : "Zum Set hinzufügen") + "</button></div>";
+        h += '<p class="open-in">Direkt öffnen: <a href="https://claude.ai/new" data-open="claude" target="_blank" rel="noopener noreferrer">Claude</a> · <a href="https://chatgpt.com/" data-open="chatgpt" target="_blank" rel="noopener noreferrer">ChatGPT</a> · <a href="https://gemini.google.com/app" data-open="gemini" target="_blank" rel="noopener noreferrer">Gemini</a></p>';
+      }
+      h += "</div>";
+    }
+    return h + "</article>";
+  }
+  /* Liste in Gruppen mit Zwischenüberschrift; jede Gruppe zeigt erst einige Karten */
+  function groupList(groups, key) {
+    groups = groups.filter(function (g) { return g.items.length; });
+    if (!groups.length) return '<div class="empty">Keine Prompts gefunden.</div>';
+    var single = groups.length === 1 && !groups[0].title, per = single ? 10 : 4;
+    return groups.map(function (g, gi) {
+      var gk = key + "|" + gi, n = shown[gk] || per, lvl = g.title ? 3 : 2;
+      var h = '<section class="grp">' + (g.title ? '<h2 class="grp-h">' + esc(g.title) + " <span>" + g.items.length + "</span></h2>" : "");
+      h += '<div class="cards">' + g.items.slice(0, n).map(function (it) { return card(it, lvl); }).join("") + "</div>";
+      if (g.items.length > n) h += '<button type="button" class="btn more" data-more="' + esc(gk) + '" data-n="' + (single ? n + 20 : g.items.length) + '">' + (single ? "Weitere " + (g.items.length - n) + " anzeigen" : "Alle " + g.items.length + " anzeigen") + "</button>";
+      return h + "</section>";
+    }).join("");
+  }
+  function chips(key, cats, cat) {
+    var total = 0; cats.forEach(function (c) { total += c.n; });
+    var h = '<div class="chips" role="group" aria-label="Eingrenzen"><button type="button" class="chip" data-cat="" data-key="' + esc(key) + '" aria-pressed="' + !cat + '">Alle <span class="cc">' + total + "</span></button>";
+    cats.forEach(function (c) { h += '<button type="button" class="chip" data-cat="' + esc(c.name) + '" data-key="' + esc(key) + '" aria-pressed="' + (cat === c.name) + '">' + esc(c.name) + ' <span class="cc">' + c.n + "</span></button>"; });
+    return h + "</div>";
+  }
+
+  /* Ansichten */
+  var BACK = '<a class="back" href="#">← Übersicht</a>';
+  function vStart() {
+    var h = '<div class="intro"><h1>Was hast du gerade vor?</h1><p>Wähle eine Aufgabe. Du siehst dann nur die Prompts, die dazu passen, die sinnvollen zuerst.</p></div>';
+    h += '<ol class="how"><li><b>Aufgabe wählen</b></li><li><b>Prompt öffnen</b> und Lücken ausfüllen</li><li><b>Kopieren</b> und im KI-Chat einfügen</li></ol><div class="tiles">';
+    TASKS.forEach(function (t) { h += '<a class="tile" href="#aufgabe/' + t.k + '">' + ICON(t.ic) + "<b>" + esc(t.t) + "</b><span>" + esc(t.d) + "</span></a>"; });
+    if (S.area !== "" && AREAS[S.area]) {
+      var a = AREAS[S.area], n = 0; a.cats.forEach(function (c) { n += c.items.length; });
+      h += '<a class="tile fach" href="#fach/' + S.area + '">' + ICON(I.fach) + "<b>Speziell für " + esc(a.name) + "</b><span>" + n + " Prompts für deinen Fachbereich</span></a>";
+    }
+    h += '</div><div class="below"><div class="panel"><label for="fach-home">Dein Studienfach</label><small>Wird überall für [Fach] eingesetzt.</small><input type="text" id="fach-home" data-fach value="' + esc(S.fach) + '" placeholder="z. B. Psychologie" autocomplete="off">';
+    h += '<label for="area" class="lab2">Fachbereich</label><small>Optional. Blendet zusätzlich fachspezifische Prompts ein.</small><select id="area"><option value="">Kein Fachbereich gewählt</option>';
+    FACH.forEach(function (ai) { h += '<option value="' + ai + '"' + (String(S.area) === String(ai) ? " selected" : "") + ">" + esc(AREAS[ai].name) + "</option>"; });
+    h += '</select></div><a class="panel nope" href="#lieber-nicht"><b>Lieber nicht</b><span>' + NOPES.length + " Fälle, in denen KI dir das Lernen abnimmt, und was du stattdessen tun kannst</span></a></div>";
+    h += '<div class="legend"><span><i class="dot g"></i>Grün: sinnvoll, du bleibst Autor:in</span><span><i class="dot y"></i>Gelb: mit Vorsicht, prüfen</span><span><i class="dot r"></i>Rot: lieber nicht</span><a href="#ampel">Was die Farben bedeuten</a></div>';
+    return h;
+  }
+  function vTask(t) {
+    var cat = catSel[t.k] || "";
+    var h = BACK + '<div class="intro"><h1>' + esc(t.t) + "</h1><p>" + esc(t.d) + ".</p></div>";
+    if (t.cats.length > 1) h += chips(t.k, t.cats.map(function (c) { return { name: c, n: (CAT[c] || []).length }; }), cat);
+    if (S.area !== "" && AREAS[S.area]) h += '<p class="hint">Für ' + esc(AREAS[S.area].name) + ' gibt es zusätzlich <a href="#fach/' + S.area + '">fachspezifische Prompts</a>.</p>';
+    var groups = t.cats.filter(function (c) { return !cat || c === cat; }).map(function (c) { return { title: t.cats.length > 1 && !cat ? c : "", items: byLight(CAT[c] || []) }; });
+    return h + groupList(groups, t.k + "|" + cat);
+  }
+  function vFach(ai) {
+    var a = AREAS[ai], key = "f" + ai, cat = catSel[key] || "";
+    var h = BACK + '<div class="intro"><h1>Speziell für ' + esc(a.name) + "</h1><p>Prompts, die auf typische Aufgaben in diesem Fachbereich zugeschnitten sind.</p></div>";
+    h += chips(key, a.cats.map(function (c) { return { name: c.name, n: c.items.length }; }), cat);
+    var groups = a.cats.filter(function (c) { return !cat || c.name === cat; }).map(function (c) { return { title: cat ? "" : c.name, items: byLight(c.items) }; });
+    return h + groupList(groups, key + "|" + cat);
+  }
+  function vNope() {
+    return BACK + '<div class="intro"><h1>Lieber nicht</h1><p>Hier übernimmt KI die Leistung, für die du studierst, oder du verletzt Regeln und Datenschutz. Öffne eine Karte, um zu sehen, was du stattdessen tun kannst.</p></div>' + groupList([{ title: "", items: NOPES }], "nope");
+  }
+  function vFav() {
+    var items = byLight(S.fav.map(function (id) { return BY[id]; }).filter(Boolean));
+    var h = BACK + '<div class="intro"><h1>Gemerkt</h1><p>Prompts, die du mit dem Stern markiert hast. Sie bleiben nur in diesem Browser gespeichert.</p></div>';
+    return h + (items.length ? groupList([{ title: "", items: items }], "fav") : '<div class="empty">Noch nichts gemerkt. Tippe bei einem Prompt auf den Stern, um ihn hier zu sammeln.</div>');
+  }
+  function vSearch(q) {
+    var ql = q.toLowerCase(), groups = [], idx = {};
+    lastHits = ALL.filter(function (it) { return (it.t + " " + (it.p || "") + " " + (it.alt || "") + " " + it.note + " " + it.cat + " " + it.area).toLowerCase().indexOf(ql) >= 0; });
+    lastHits.forEach(function (it) {
+      var title = it.area === NOPE ? "Lieber nicht" : (it.gen ? TASK_OF[it.cat].t : it.area) + " · " + it.cat;
+      if (!(title in idx)) { idx[title] = groups.length; groups.push({ title: title, items: [] }); }
+      groups[idx[title]].items.push(it);
+    });
+    groups.forEach(function (g) { g.items = byLight(g.items); });
+    return '<div class="intro"><h1>Suche: „' + esc(q) + '“</h1><p>' + lastHits.length + " Treffer in allen Bereichen.</p></div>" + groupList(groups, "q|" + ql);
+  }
+  function vAmpel() {
+    return BACK + '<div class="intro"><h1>Eine Frage steht hinter jeder Farbe</h1><p>Wir bewerten nicht das Tool, sondern was es mit deinem Lernen macht. Hilft es dir, mehr zu verstehen, oder nimmt es dir genau die Arbeit ab, für die du studierst?</p></div><div class="legend3">' +
+      '<div class="lg g"><h2><i class="dot g"></i>Grün: Unterstützung</h2><p>KI unterstützt dich und erweitert, was du kannst. Du bleibst Autor:in und kannst das Ergebnis selbst erklären. <span class="term">Fachbegriff: Augmentation</span></p></div>' +
+      '<div class="lg y"><h2><i class="dot y"></i>Gelb: Mit Vorsicht</h2><p>Nützlich, aber fehleranfällig. Du musst prüfen, nachrecherchieren und die Regeln deiner Lehrenden kennen.</p></div>' +
+      '<div class="lg r"><h2><i class="dot r"></i>Rot: Ersatz oder Regelbruch</h2><p>KI übernimmt die Leistung, die bewertet wird, oder du verletzt Datenschutz und Prüfungsordnung.</p></div></div>' +
+      '<h2 class="rule-h">So entscheiden wir die Farbe</h2><ol class="rule"><li><b>Wer liefert den Inhalt?</b> Grün, wenn das Material und die Gedanken von dir kommen und die KI fragt, prüft oder ordnet. Gelb, sobald die KI selbst Inhalte liefert, die du prüfen musst.</li><li><b>Wird genau das bewertet?</b> Übernimmt die KI die Leistung, die geprüft wird, ist es Rot.</li><li><b>Was kann schiefgehen?</b> Erfundene Fakten und Quellen machen einen Prompt mindestens Gelb, Verstöße gegen Datenschutz oder Prüfungsregeln Rot.</li></ol>';
+  }
+  function vCheck() {
+    return BACK + '<div class="intro"><h1>Fünf Fragen, bevor du etwas abgibst</h1><p>Hake ab, was auf dich zutrifft. Fehlt ein Haken, weißt du, was noch zu tun ist.</p></div><ul class="checklist">' +
+      CHECKS.map(function (c, i) { return '<li><label><input type="checkbox" data-check="' + i + '"><span>' + esc(c) + "</span></label></li>"; }).join("") +
+      '</ul><div class="result" id="check-result" aria-live="polite">Noch nichts abgehakt.</div>';
+  }
+  var SURVEY = {"n": 49, "raw": 50, "dropped": 1, "offen_von": "9. November 2026", "offen_bis": "23. November 2026", "von": "9. November 2026", "bis": "16. November 2026", "nutzung": {"ja": 43, "n": 48, "p": 90, "taeglich": 22, "taeglich_p": 46}, "stichprobe": {"erstsemester": 32, "n_sem": 47, "wirtschaft": 19, "n_fach": 45}, "pruefen": {"oft": 20, "selten": 13, "n": 46}, "nutzen": [{"label": "KI spart mir Zeit", "n": 49, "counts": [5, 2, 4, 7, 31], "agree": 78, "disagree": 14}, {"label": "KI hilft mir, komplexe Inhalte zu verstehen", "n": 49, "counts": [5, 2, 3, 14, 25], "agree": 80, "disagree": 14}, {"label": "KI steigert meine Produktivität", "n": 49, "counts": [8, 9, 9, 12, 11], "agree": 47, "disagree": 35}, {"label": "KI verbessert mein Lernen", "n": 49, "counts": [5, 10, 15, 11, 8], "agree": 39, "disagree": 31}], "kompetenz": [{"label": "Ich kann KI-Antworten kritisch bewerten", "n": 47, "counts": [1, 13, 10, 13, 10], "agree": 49, "disagree": 30}, {"label": "Ich kenne die Grenzen von KI", "n": 47, "counts": [5, 10, 9, 16, 7], "agree": 49, "disagree": 32}, {"label": "Ich weiß, wie man gute Prompts formuliert", "n": 46, "counts": [1, 9, 16, 14, 6], "agree": 43, "disagree": 22}, {"label": "Ich kenne die KI-Richtlinien meiner Hochschule", "n": 47, "counts": [8, 14, 9, 8, 8], "agree": 34, "disagree": 47}, {"label": "Ich wünsche mir mehr Unterstützung", "n": 47, "counts": [5, 6, 13, 16, 7], "agree": 49, "disagree": 23}], "tools": [{"label": "ChatGPT", "n": 39, "p": 80}, {"label": "Claude", "n": 19, "p": 39}, {"label": "Gemini", "n": 16, "p": 33}, {"label": "Perplexity", "n": 6, "p": 12}, {"label": "Microsoft Copilot", "n": 3, "p": 6}], "aufgaben": [{"label": "Texte zusammenfassen", "n": 37, "p": 76}, {"label": "Recherche", "n": 30, "p": 61}, {"label": "Prüfungsvorbereitung", "n": 26, "p": 53}, {"label": "Hausarbeiten", "n": 21, "p": 43}, {"label": "Präsentationen", "n": 20, "p": 41}, {"label": "Brainstorming", "n": 16, "p": 33}, {"label": "Übersetzen", "n": 15, "p": 31}, {"label": "Lernkarten erstellen", "n": 15, "p": 31}, {"label": "Programmieren", "n": 8, "p": 16}], "probleme": [{"label": "Unsicher, ob es stimmt", "n": 38, "p": 78}, {"label": "Ungenaue Antworten", "n": 32, "p": 65}, {"label": "Fehlende Quellen", "n": 30, "p": 61}, {"label": "Unklare Hochschulregeln", "n": 18, "p": 37}, {"label": "Datenschutz", "n": 14, "p": 29}, {"label": "Prompts formulieren", "n": 7, "p": 14}], "wuensche": [{"label": "Sammlung guter Prompts", "n": 25, "p": 51}, {"label": "Praxisbeispiele aus dem Studium", "n": 20, "p": 41}, {"label": "Leitfaden zur KI-Nutzung", "n": 19, "p": 39}, {"label": "Infos zu Prüfungsregeln", "n": 16, "p": 33}, {"label": "Workshops", "n": 16, "p": 33}, {"label": "Infos zum Datenschutz", "n": 12, "p": 24}, {"label": "Keine Unterstützung nötig", "n": 7, "p": 14}]};
+  function vDaten() {
+    var D = SURVEY, f = function (arr, l) { return arr.filter(function (x) { return x.label === l; })[0]; };
+    var zeit = D.nutzen[0], lernen = f(D.nutzen, "KI verbessert mein Lernen"), regeln = f(D.kompetenz, "Ich kenne die KI-Richtlinien meiner Hochschule");
+    var rows = [
+      [f(D.aufgaben, "Texte zusammenfassen").p, "fassen Texte mit KI zusammen", "Aufgabe „Lesen und zusammenfassen“: Prompts verlangen Textstellen und fragen dein Verständnis ab.", "#aufgabe/lesen"],
+      [f(D.probleme, "Unsicher, ob es stimmt").p, "sind unsicher, ob die Antworten stimmen", "Gelbe Prompts enthalten einen Prüfauftrag, die erste Check-Frage fragt danach.", "#check"],
+      [regeln.disagree, "kennen die KI-Regeln ihrer Hochschule nicht", "Rot steht auch für Regelbruch, zwei Check-Fragen betreffen Prüfungsordnung und Kennzeichnung.", "#ampel"],
+      [f(D.wuensche, "Sammlung guter Prompts").p, "wünschen sich eine Sammlung guter Prompts", "Das Playbook selbst, sortiert nach Aufgaben und Fächern.", "#"],
+      [lernen.agree, "sagen, KI verbessert ihr Lernen (Zeit sparen: " + zeit.agree + " %)", "Die Ampel bewertet, ob KI dich unterstützt oder dir das Denken abnimmt.", "#ampel"]
+    ];
+    return BACK + '<div class="intro"><h1>KI spart Zeit. Ob man dabei lernt, ist offen.</h1><p>Umfrage unter ' + D.n + " Studierenden, " + esc(D.offen_von.replace(/ 2026$/, "")) + " bis " + esc(D.offen_bis) + ". So haben wir die Ergebnisse ins Playbook übersetzt.</p></div>" +
+      '<div class="evidence">' + rows.map(function (r) { return '<div><b>' + r[0] + ' %</b><span>' + esc(r[1]) + '. <a href="' + r[3] + '">' + esc(r[2]) + "</a></span></div>"; }).join("") + "</div>" +
+      '<p class="note">Anteile an allen, die die jeweilige Frage beantwortet haben. Nicht repräsentativ: ' + D.stichprobe.erstsemester + " von " + D.stichprobe.n_sem + " Befragten sind im 1. oder 2. Semester. Ergänzend haben wir Studien zu KI im Studium ausgewertet, die Quellen stehen auf der Startseite.</p>";
+  }
+
+  /* Seitenleiste */
+  function renderSide(hash) {
+    var cur = "#" + hash, inFach = hash.indexOf("fach/") === 0;
+    if (inFach) sideFach = true;
+    var item = function (href, label, ic, extra, cls) {
+      return '<a class="si' + (cls ? " " + cls : "") + '" href="' + href + '"' + (cur === href || (href === "#" && !hash) ? ' aria-current="page"' : "") + ">" + (ic ? ICON(ic) : "") + "<span>" + esc(label) + "</span>" + (extra || "") + "</a>";
+    };
+    var h = '<a class="side-brand" href="index.html" title="Zur Startseite">' + ICON('<circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/>') + "KI-Kompass</a>";
+    h += '<a class="si" href="index.html">' + ICON('<path d="M15 6l-6 6 6 6"/>') + "<span>Zur Startseite</span></a>";
+    h += item("#", "Übersicht", I.home);
+    h += '<div class="sl">Aufgaben</div>';
+    TASKS.forEach(function (t) { h += item("#aufgabe/" + t.k, t.t, t.ic); });
+    h += '<div class="sl">Für dein Fach</div>';
+    h += '<button type="button" class="si" id="side-fach" aria-expanded="' + sideFach + '" aria-controls="side-fach-list">' + ICON(I.fach) + '<span>Fachbereiche</span><svg class="tg" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>';
+    h += '<div id="side-fach-list"' + (sideFach ? "" : " hidden") + ">";
+    FACH.forEach(function (ai) { h += item("#fach/" + ai, AREAS[ai].name, "", "", "sub"); });
+    h += "</div>";
+    h += '<div class="sl">Für dich</div>';
+    h += item("#gemerkt", "Gemerkt", I.star, S.fav.length ? '<span class="cnt">' + S.fav.length + "</span>" : "");
+    h += item("#lieber-nicht", "Lieber nicht", I.ban);
+    h += '<div class="sl">Hintergrund</div>';
+    h += item("#ampel", "Die Ampel", I.light) + item("#check", "Check vor der Abgabe", I.check) + item("#daten", "Unsere Daten", I.data);
+    h += '<p class="side-foot">Ersetzt keine Vorgaben deiner Hochschule.</p>';
+    $("side").innerHTML = h;
+  }
+
+  var lastRoute = null, lastHits = [];
+  function render(keepScroll) {
+    var hash = location.hash.replace(/^#/, ""), q = $("q").value.trim(), h, nav = "start", m;
+    if (hash.indexOf("set=") === 0) { importSet(hash); return; }
+    if (q) h = vSearch(q);
+    else if ((m = hash.match(/^aufgabe\/(\w+)$/)) && TASKS.some(function (t) { return t.k === m[1]; })) h = vTask(TASKS.filter(function (t) { return t.k === m[1]; })[0]);
+    else if ((m = hash.match(/^fach\/(\d+)$/)) && FACH.indexOf(+m[1]) >= 0) h = vFach(+m[1]);
+    else if (hash === "lieber-nicht") h = vNope();
+    else if (hash === "gemerkt") { h = vFav(); nav = "gemerkt"; }
+    else if (hash === "ampel") { h = vAmpel(); nav = "ampel"; }
+    else if (hash === "check") { h = vCheck(); nav = "check"; }
+    else if (hash === "daten") { h = vDaten(); nav = "daten"; }
+    else h = vStart();
+    $("view").innerHTML = h;
+    renderSide(q ? "~" : hash);
+    var h1 = $("view").querySelector("h1");
+    document.title = (h1 && hash && !q ? h1.textContent + " – " : q ? "Suche – " : "") + "KI-Kompass Playbook";
+    $("live").textContent = q ? lastHits.length + " Treffer" : "";
+    document.querySelectorAll(".links a").forEach(function (a) { if (a.dataset.nav === nav && !q) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
+    var route = q ? "q" : hash;
+    if (!keepScroll && route !== lastRoute) window.scrollTo(0, 0);
+    lastRoute = route;
+    renderCount();
+    if (panelOpen) renderSet();
+  }
+  function rerenderKeepFocus(sel) {
+    render(true);
+    var el = sel && document.querySelector(sel); if (el) el.focus();
+  }
+
+  /* Prompt-Set */
+  function keys() {
+    var seen = {}, out = [];
+    S.set.forEach(function (id) { phKeys(BY[id].p).forEach(function (k) { if (k !== "Fach" && !seen[k]) { seen[k] = 1; out.push(k); } }); });
+    return out;
+  }
+  function combined() {
+    if (!S.set.length) return "";
+    var parts = S.set.map(function (id, i) { return (S.set.length > 1 ? "Aufgabe " + (i + 1) + ": " + BY[id].t + "\n" : "") + fill(BY[id].p); });
+    var intro = S.intro && S.set.length > 1 ? "Bearbeite die folgenden Aufgaben nacheinander. Nummeriere deine Antworten wie die Aufgaben.\n\n" : "";
+    return intro + parts.join("\n\n");
+  }
+  function renderCount() {
+    var n = S.set.length, c = $("set-count");
+    c.textContent = n; c.classList.toggle("on", n > 0);
+    $("setbtn").setAttribute("aria-label", "Prompt-Set " + (panelOpen ? "schließen" : "öffnen") + ", " + n + (n === 1 ? " Prompt" : " Prompts"));
+  }
+  function renderSet() {
+    var b = $("setbody"), n = S.set.length;
+    $("setfoot").hidden = !n;
+    if (!n) {
+      b.innerHTML = '<div class="ph-empty"><b>Noch leer</b>Öffne einen Prompt und wähle „Zum Set hinzufügen“. So kombinierst du mehrere Schritte, zum Beispiel erst die Gliederung prüfen und dann Feedback zum Text holen. Das Playbook bleibt daneben offen.</div>';
+      return;
+    }
+    var h = '<div>' + fieldHtml("Fach", "set-fach") + '<p class="small" style="margin-top: 4px">Ersetzt [Fach] in allen Prompts.</p></div>';
+    h += '<div><div class="sec">Reihenfolge</div><ol class="order">' + S.set.map(function (id, i) {
+      var it = BY[id];
+      return '<li><span class="n">' + (i + 1) + '.</span><i class="dot ' + it.l + '" role="img" aria-label="' + LAB[it.l] + '"></i><span class="t">' + esc(it.t) + '</span><button type="button" class="ib" data-mv="-1" data-i="' + i + '" aria-label="' + esc(it.t) + ' nach oben"' + (i ? "" : " disabled") + '>↑</button><button type="button" class="ib" data-mv="1" data-i="' + i + '" aria-label="' + esc(it.t) + ' nach unten"' + (i < n - 1 ? "" : " disabled") + '>↓</button><button type="button" class="ib" data-rm="' + i + '" aria-label="' + esc(it.t) + ' entfernen">✕</button></li>';
+    }).join("") + "</ol></div>";
+    var ks = keys();
+    if (ks.length) h += '<div><div class="sec">Lücken ausfüllen</div><div class="fields">' + ks.map(function (k, i) { return fieldHtml(k, "sf" + i); }).join("") + "</div></div>";
+    h += '<div class="status" id="status"></div>';
+    if (n > 1) h += '<label class="optin"><input type="checkbox" id="intro"' + (S.intro ? " checked" : "") + "><span>Einleitung hinzufügen: Die KI bearbeitet die Aufgaben nacheinander und nummeriert die Antworten.</span></label>";
+    h += '<div><div class="sec">Zusammengefügter Prompt</div><div class="preview" id="preview"></div></div>';
+    b.innerHTML = h;
+    updateOut();
+  }
+  function updateOut() {
+    var text = combined(), pv = $("preview"), st = $("status");
+    if (pv) pv.innerHTML = hl(text);
+    if (st) {
+      var yel = S.set.some(function (id) { return BY[id].l === "y"; }), openN = openGaps(text);
+      st.className = "status" + (yel ? " y" : "");
+      st.innerHTML = "<b>" + (yel ? "Gelb: mit Vorsicht" : "Grün: sinnvoll") + "</b>" + (yel ? "Mindestens ein Prompt braucht Prüfung. Gleiche Ergebnisse mit Quellen und Skript ab." : "Du nutzt KI als Unterstützung und bleibst Autor:in.") + (openN ? " Noch " + openN + (openN === 1 ? " Lücke" : " Lücken") + " offen." : "");
+    }
+  }
+  /* Ein- und Ausblenden: ab Tabletbreite schiebt das Panel den Inhalt zur Seite, auf dem Handy liegt es darüber */
+  var mobile = matchMedia("(max-width: 759px)");
+  function applyInert() { var on = panelOpen && mobile.matches; $("shell").inert = on; $("side").inert = on; }
+  function setPanel(on, focusBack) {
+    panelOpen = on;
+    document.body.classList.toggle("set-open", on);
+    $("setbtn").setAttribute("aria-expanded", String(on));
+    applyInert(); renderCount();
+    if (on) { renderSet(); $("set-title").focus({ preventScroll: true }); }
+    else if (focusBack) $("setbtn").focus();
+  }
+  function applySearchHint() { $("q").placeholder = mobile.matches ? "Suchen" : "Prompts suchen"; }
+  mobile.addEventListener("change", function () { applyInert(); applySearchHint(); });
+  applySearchHint();
+  function toggleSet(id) {
+    var i = S.set.indexOf(id);
+    if (i >= 0) { S.set.splice(i, 1); toast("Aus dem Set entfernt"); } else { S.set.push(id); toast(panelOpen ? "Zum Set hinzugefügt" : "Zum Set hinzugefügt. Du findest es oben rechts."); }
+    save();
+  }
+  /* Set per Link teilen: nur Prompt-Auswahl und Fach, keine ausgefüllten Lücken */
+  function shareUrl() {
+    var frag = "set=" + S.set.join(",") + (S.fach ? "&fach=" + encodeURIComponent(S.fach) : "");
+    if (EMBED) { try { return window.parent.location.href.split("#")[0] + "#playbook/" + frag; } catch (e) {} }
+    return location.href.split("#")[0] + "#" + frag;
+  }
+  function importSet(hash) {
+    var p = {};
+    hash.split("&").forEach(function (kv) { var i = kv.indexOf("="); if (i > 0) { try { p[kv.slice(0, i)] = decodeURIComponent(kv.slice(i + 1)); } catch (e) {} } });
+    var ids = (p.set || "").split(",").filter(function (id) { return BY[id] && BY[id].l !== "r"; });
+    var take = ids.length && (!S.set.length || S.set.join() === ids.join() || confirm("Ein geteiltes Prompt-Set übernehmen? Dein aktuelles Set wird ersetzt."));
+    if (take) { S.set = ids; if (p.fach) S.fach = p.fach.slice(0, 80); save(); }
+    location.replace(location.href.split("#")[0] + "#");
+    if (take) { setPanel(true); toast("Geteiltes Prompt-Set übernommen."); }
+  }
+
+  /* Ereignisse */
+  $("view").addEventListener("click", function (e) {
+    var t = e.target, c = t.closest(".card"), b;
+    if ((b = t.closest("[data-more]"))) { shown[b.dataset.more] = +b.dataset.n; render(true); return; }
+    if ((b = t.closest("[data-cat]"))) { catSel[b.dataset.key] = b.dataset.cat; rerenderKeepFocus('.chip[data-cat="' + b.dataset.cat + '"]'); return; }
+    if (!c) return;
+    var id = c.dataset.id, sel = '.card[data-id="' + id + '"] ';
+    if (t.closest(".ch")) { open[id] = !open[id]; rerenderKeepFocus(sel + ".ch"); return; }
+    if (t.closest("[data-fav]")) {
+      var i = S.fav.indexOf(id);
+      if (i >= 0) S.fav.splice(i, 1); else S.fav.push(id);
+      save(); toast(i >= 0 ? "Nicht mehr gemerkt" : "Gemerkt");
+      rerenderKeepFocus(location.hash === "#gemerkt" && i >= 0 ? null : sel + "[data-fav]");
+      return;
+    }
+    if ((b = t.closest("[data-open]"))) { var txt = fill(BY[id].p); b.href = chatUrl(b.dataset.open, txt); copy(txt); return; }
+    if ((b = t.closest("[data-act]"))) {
+      if (b.dataset.act === "add") { toggleSet(id); rerenderKeepFocus(sel + '[data-act="add"]'); }
+      else copy(fill(BY[id].p));
+    }
+  });
+  /* Lücken und Studienfach: gelten überall, in Karten und im Set */
+  document.addEventListener("input", function (e) {
+    var t = e.target;
+    if (t.hasAttribute("data-fach")) S.fach = t.value;
+    else if (t.hasAttribute("data-fill")) S.fills[t.dataset.fill] = t.value;
+    else return;
+    save();
+    document.querySelectorAll("[data-fach], [data-fill]").forEach(function (el) {
+      if (el === t) return;
+      var v = el.hasAttribute("data-fach") ? S.fach : (S.fills[el.dataset.fill] || "");
+      if (el.value !== v) el.value = v;
+    });
+    document.querySelectorAll("[data-pv]").forEach(function (pv) { pv.innerHTML = fillHl(BY[pv.closest(".card").dataset.id].p); });
+    updateOut();
+  });
+  $("view").addEventListener("change", function (e) {
+    if (e.target.id === "area") { S.area = e.target.value === "" ? "" : +e.target.value; save(); rerenderKeepFocus("#area"); }
+    if (e.target.dataset.check !== undefined) {
+      var n = document.querySelectorAll("[data-check]:checked").length, r = $("check-result");
+      r.className = "result" + (n === CHECKS.length ? " ok" : "");
+      r.textContent = n === CHECKS.length ? "Alle Punkte erfüllt. Du nutzt KI als Werkzeug und behältst die Kontrolle." : n === 0 ? "Noch nichts abgehakt." : n + " von " + CHECKS.length + " erfüllt. Kläre die offenen Punkte, bevor du abgibst.";
+    }
+  });
+  $("side").addEventListener("click", function (e) {
+    if (!e.target.closest("#side-fach")) return;
+    sideFach = !sideFach;
+    $("side-fach").setAttribute("aria-expanded", String(sideFach));
+    $("side-fach-list").hidden = !sideFach;
+  });
+  /* Sprunglinks selbst setzen: in einer eingebetteten Seite (srcdoc) würden sie sonst die Startseite laden */
+  document.addEventListener("click", function (e) {
+    var a = e.target.closest('a[href^="#"]');
+    if (!a || e.defaultPrevented) return;
+    e.preventDefault();
+    if (a.hasAttribute("data-skip")) { $("view").focus(); return; }
+    var h = a.getAttribute("href");
+    if (mobile.matches && panelOpen) setPanel(false);
+    if (location.hash === h || (h === "#" && !location.hash)) { if ($("q").value) { $("q").value = ""; } render(); }
+    else location.hash = h;
+  });
+  var qT;
+  $("q").addEventListener("input", function () { clearTimeout(qT); qT = setTimeout(function () { render(); }, 120); });
+  window.addEventListener("hashchange", function () { if ($("q").value) $("q").value = ""; render(); if (location.hash) $("view").focus({ preventScroll: true }); });
+
+  $("setbtn").addEventListener("click", function () { setPanel(!panelOpen, true); });
+  $("close-set").addEventListener("click", function () { setPanel(false, true); });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && panelOpen) setPanel(false, true); });
+  $("setbody").addEventListener("change", function (e) { if (e.target.id === "intro") { S.intro = e.target.checked; save(); updateOut(); } });
+  $("setbody").addEventListener("click", function (e) {
+    var b = e.target.closest("button"); if (!b) return;
+    var i = +b.dataset.i;
+    if (b.dataset.rm !== undefined) { S.set.splice(+b.dataset.rm, 1); toast("Aus dem Set entfernt"); }
+    else if (b.dataset.mv) { var j = i + +b.dataset.mv, x = S.set[i]; S.set[i] = S.set[j]; S.set[j] = x; }
+    else return;
+    save(); render(true);
+    var again = b.dataset.mv && document.querySelector('#setbody [data-mv="' + b.dataset.mv + '"][data-i="' + (i + +b.dataset.mv) + '"]');
+    if (again && !again.disabled) again.focus(); else $("set-title").focus();
+  });
+  $("copy-all").addEventListener("click", function () { copy(combined()); });
+  ["o-claude", "o-chatgpt", "o-gemini"].forEach(function (id) {
+    $(id).addEventListener("click", function () { var t = combined(); this.href = chatUrl(id.slice(2), t); copy(t); });
+  });
+  $("share-set").addEventListener("click", function () {
+    var local = location.protocol === "file:";
+    copyRaw(shareUrl(), local ? "Link kopiert. Er funktioniert für andere erst, wenn die Seite online ist." : "Link kopiert. Wer ihn öffnet, bekommt dieselben Prompts. Ausgefüllte Lücken sind nicht enthalten.");
+  });
+  $("clear-set").addEventListener("click", function () { S.set = []; save(); render(true); $("set-title").focus(); toast("Set geleert"); });
+
+  $("wipe").addEventListener("click", function () {
+    if (!confirm("Studienfach, ausgefüllte Lücken, gemerkte Prompts und dein Prompt-Set aus diesem Browser löschen?")) return;
+    try { localStorage.removeItem(KEY); localStorage.removeItem("kk-theme"); } catch (e) {}
+    S = fresh(); open = {};
+    render(true); toast("Deine Eingaben wurden gelöscht.");
+  });
+  $("theme").addEventListener("click", function () {
+    var root = document.documentElement, dark = root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+    root.dataset.theme = dark ? "light" : "dark";
+    try { localStorage.setItem("kk-theme", root.dataset.theme); } catch (e) {}
+  });
+  try { var th = localStorage.getItem("kk-theme"); if (th && !EMBED) document.documentElement.dataset.theme = th; } catch (e) {}
+
+  render();
+})();
+</script>
+</body>
+</html>
