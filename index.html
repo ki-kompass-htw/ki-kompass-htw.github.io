@@ -228,7 +228,6 @@ footer a { color: inherit; }
 .lr > span { font-size: 15px; }
 .lr .lv { position: absolute; top: 50%; transform: translateY(-50%); font-size: 14px; font-weight: 600; white-space: nowrap; }
 .lbar { position: relative; height: 22px; margin: 0 44px; }
-.lbar::before { content: ""; position: absolute; left: 50%; top: -4px; bottom: -4px; border-left: 1px solid var(--b-line); }
 .lseg { position: absolute; top: 0; bottom: 0; display: flex; gap: 2px; }
 .lseg i { height: 100%; border-radius: 0; cursor: default; }
 .lseg i:first-child { border-radius: 4px 0 0 4px; } .lseg i:last-child { border-radius: 0 4px 4px 0; }
@@ -691,19 +690,14 @@ const SURVEY = {"n": 49, "raw": 50, "dropped": 1, "offen_von": "9. November 2026
     [W("Sammlung guter Prompts").p, "wünschen sich eine Sammlung guter Prompts", "häufigster Wunsch · n = " + D.n],
   ].map(([v, t, s]) => `<div><b>${v} %</b><span>${t}</span><small>${s}</small></div>`).join("");
 
-  /* Zustimmung als geteilter Balken, mittig um „Neutral“ */
+  /* Zustimmung als 100-%-Balken, alle gleich lang: links Ablehnung, rechts Zustimmung */
   const LV = ["Stimme gar nicht zu", "Stimme eher nicht zu", "Neutral", "Stimme eher zu", "Stimme voll zu"];
   el("lik-key").innerHTML = LV.map((l, i) => `<li><i style="background: var(--l${i})"></i>${l}</li>`).join("");
   el("lik-n").textContent = `Anteil an allen, die die Aussage beantwortet haben (n = ${Math.min(...D.kompetenz.map((x) => x.n))} bis ${D.n})`;
-  /* Skala so wählen, dass die längste Seite fast bis an den Rand reicht */
-  const all = D.nutzen.concat(D.kompetenz);
-  const side = (x) => { const sh = x.counts.map((c) => (100 * c) / x.n); return [sh[0] + sh[1] + sh[2] / 2, sh[4] + sh[3] + sh[2] / 2]; };
-  const M = Math.max(...all.map((x) => Math.max(...side(x)))), k = 42 / M;
   const row = (x) => {
-    const sh = x.counts.map((c) => (100 * c) / x.n), [lo, hi] = side(x);
-    const start = 50 - lo * k, end = 50 + hi * k;
-    const segs = x.counts.map((c, i) => c === 0 ? "" : `<i tabindex="0" style="width: ${sh[i]}%; background: var(--l${i})" data-tip="${esc(LV[i])}|${c} von ${x.n} (${Math.round(sh[i])} %)" aria-label="${esc(LV[i])}: ${c} von ${x.n}"></i>`).join("");
-    return `<div class="lr"><span>${esc(x.label)}</span><div class="lbar"><b class="lv" style="right: calc(${100 - start}% + 8px)" title="Ablehnung">${x.disagree} %</b><div class="lseg" style="left: ${start}%; width: ${end - start}%">${segs}</div><b class="lv a" style="left: calc(${end}% + 8px)" title="Zustimmung">${x.agree} %</b></div></div>`;
+    const sh = x.counts.map((c) => (100 * c) / x.n);
+    const segs = x.counts.map((c, i) => c === 0 ? "" : `<i tabindex="0" style="flex: ${sh[i]} 1 0; background: var(--l${i})" data-tip="${esc(LV[i])}|${c} von ${x.n} (${Math.round(sh[i])} %)" aria-label="${esc(LV[i])}: ${c} von ${x.n}"></i>`).join("");
+    return `<div class="lr"><span>${esc(x.label)}</span><div class="lbar"><b class="lv" style="right: calc(100% + 8px)" title="Ablehnung">${x.disagree} %</b><div class="lseg" style="left: 0; width: 100%">${segs}</div><b class="lv a" style="left: calc(100% + 8px)" title="Zustimmung">${x.agree} %</b></div></div>`;
   };
   el("lik").innerHTML = `<div class="lik-g"><h4>Was KI bringt</h4>${D.nutzen.map(row).join("")}</div><div class="lik-g"><h4>Was Studierende sich zutrauen</h4>${D.kompetenz.map(row).join("")}</div>`;
   el("lik-t").innerHTML = `<thead><tr><th>Aussage</th>${LV.map((l) => `<th>${l}</th>`).join("")}<th>n</th></tr></thead><tbody>` +
